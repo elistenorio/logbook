@@ -4,7 +4,7 @@ Logbook pessoal de treino: registro de musculação e cardio, progressão de car
 
 ## Stack
 
-Java 21 · Spring Boot · Thymeleaf + HTMX · PostgreSQL · Flyway
+Java 21 · Spring Boot · Thymeleaf · PostgreSQL · Flyway
 
 
 ## Como rodar
