@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<form th:fragment="busca(acao, q, grupo)" th:action="@{${acao}}" method="get" role="search">
+    <label class="campo-pilula">
+        <svg th:replace="~{fragments/icone :: icone('search')}"></svg>
+        <span class="visually-hidden">Buscar exercício</span>
+        <input type="search" name="q" th:value="${q}" placeholder="Buscar exercício"
+               autocomplete="off" enterkeyhint="search">
+    </label>
+    <input th:if="${grupo != null}" type="hidden" name="grupo" th:value="${grupo}">
+</form>
+
+<nav th:fragment="grupos(acao, grupos, grupo, q)" class="chips" aria-label="Filtrar por grupo muscular">
+    <a th:href="${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})}"
+       class="chip" th:classappend="${grupo == null} ? 'selecionado'"
+       th:aria-current="${grupo == null} ? 'true'">Todos</a>
+    <a th:each="g : ${grupos}"
+       th:href="${#strings.isEmpty(q)} ? @{${acao}(grupo=${g})} : @{${acao}(q=${q}, grupo=${g})}"
+       class="chip" th:classappend="${g == grupo} ? 'selecionado'"
+       th:aria-current="${g == grupo} ? 'true'"
+       th:text="${g.nome}">Peito</a>
+</nav>
+
+<span th:fragment="info(exercicio)" class="item-exercicio-info">
+    <span class="item-exercicio-nome" th:text="${exercicio.nome}">Agachamento livre</span>
+    <span class="texto-legenda text-body-secondary"
+          th:text="|${exercicio.grupoMuscular.nome} · ${exercicio.equipamento.nome}|">Quadríceps · Barra</span>
+</span>
+
+<div th:fragment="nada-encontrado(q)" class="estado-vazio">
+    <span class="estado-vazio-circulo">
+        <svg th:replace="~{fragments/icone :: icone('search')}"></svg>
+    </span>
+    <div class="estado-vazio-textos">
+        <p class="h3 mb-0">Nada encontrado</p>
+        <p class="mb-0 text-body-secondary">Confira o nome ou crie o exercício.</p>
+    </div>
+    <a th:unless="${#strings.isEmpty(q)}" th:href="@{/exercicios/novo(nome=${q})}"
+       class="btn btn-secondary" th:text="|Criar “${q}”|">Criar “remada cavalinho”</a>
+</div>
+</body>
+</html>

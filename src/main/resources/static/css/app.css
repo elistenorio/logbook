@@ -353,6 +353,11 @@ h3, .h3 {
     caret-color: var(--bs-body-color);
 }
 
+.campo-pilula input[type="search"]::-webkit-search-cancel-button,
+.campo-pilula input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+}
+
 .campo-pilula-lg {
     min-height: 56px;
     gap: var(--lb-espaco-3);
@@ -478,6 +483,157 @@ h3, .h3 {
 .caixa-marcar input:focus-visible + .caixa-marcar-caixa {
     outline: 2px solid var(--bs-primary);
     outline-offset: 2px;
+}
+
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-4);
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--lb-espaco-4) var(--lb-espaco-4) 0;
+}
+
+.cabecalho-pagina {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+    min-height: var(--lb-controle-md);
+}
+
+.chips {
+    display: flex;
+    gap: var(--lb-espaco-2);
+    margin: 0 calc(-1 * var(--lb-espaco-4));
+    padding: 0 var(--lb-espaco-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+    display: none;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 var(--lb-espaco-4);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+    text-decoration: none;
+    white-space: nowrap;
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.chip:hover {
+    color: var(--bs-body-color);
+}
+
+.chip.selecionado {
+    color: var(--lb-texto-inverso);
+    background-color: var(--lb-acao-primaria);
+}
+
+.chip:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.lista-cartao {
+    overflow: hidden;
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.item-exercicio {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+    padding: var(--lb-espaco-3) var(--lb-espaco-3) var(--lb-espaco-3) var(--lb-espaco-4);
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+.item-exercicio + .item-exercicio::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--lb-espaco-4);
+    right: 0;
+    height: 1px;
+    background-color: var(--bs-border-color);
+}
+
+.item-exercicio:hover {
+    color: var(--bs-body-color);
+}
+
+.item-exercicio:active {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.item-exercicio:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.item-exercicio-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.item-exercicio-nome {
+    font-weight: 500;
+}
+
+.item-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lb-controle-md);
+    height: var(--lb-controle-md);
+    flex-shrink: 0;
+    color: var(--bs-tertiary-color);
+}
+
+.estado-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-espaco-4);
+    padding: var(--lb-espaco-8) var(--lb-espaco-4);
+    text-align: center;
+}
+
+.estado-vazio-circulo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    color: var(--bs-secondary-color);
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.estado-vazio-circulo .icone {
+    width: 24px;
+    height: 24px;
+}
+
+.estado-vazio-textos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-1);
 }
 
 .com-navegacao {
