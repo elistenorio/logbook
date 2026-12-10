@@ -347,6 +347,84 @@ h3, .h3 {
     opacity: 1;
 }
 
+.campo-pilula input:-webkit-autofill {
+    -webkit-text-fill-color: var(--bs-body-color);
+    -webkit-box-shadow: 0 0 0 100px var(--bs-secondary-bg) inset;
+    caret-color: var(--bs-body-color);
+}
+
+.campo-pilula-lg {
+    min-height: 56px;
+    gap: var(--lb-espaco-3);
+    padding-left: calc(var(--lb-espaco-2) - 1.5px);
+}
+
+.campo-circulo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    color: var(--bs-secondary-color);
+    border: 1px solid var(--lb-borda-forte);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.campo-circulo .icone {
+    width: 18px;
+    height: 18px;
+}
+
+.aviso {
+    width: 100%;
+    padding: var(--lb-espaco-3) var(--lb-espaco-4);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    border-radius: var(--bs-border-radius);
+}
+
+.aviso-perigo {
+    color: var(--bs-danger);
+    background-color: var(--bs-danger-bg-subtle);
+}
+
+.login {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-espaco-6);
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 56px var(--lb-espaco-6) calc(var(--lb-espaco-10) + env(safe-area-inset-bottom));
+}
+
+.login-ilustracao {
+    width: 268.14px;
+    height: 172.2px;
+    flex-shrink: 0;
+}
+
+.login-ilustracao img {
+    display: block;
+}
+
+.login-formulario {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+    width: 100%;
+}
+
+.login-campos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
+<head>
+    <title>Entrar · Logbook</title>
+</head>
+<body>
+<main class="login">
+    <div class="login-ilustracao">
+        <img th:src="@{/img/simbolo.svg}" width="268.14" height="216.341" alt="">
+    </div>
+
+    <h1 class="texto-display text-center mb-0">Cada série<br><span class="text-primary">conta.</span></h1>
+
+    <form class="login-formulario" th:action="@{/login}" method="post">
+        <div class="login-campos">
+            <label class="campo-pilula campo-pilula-lg">
+                <span class="campo-circulo">
+                    <svg th:replace="~{fragments/icone :: icone('user')}"></svg>
+                </span>
+                <span class="visually-hidden">Usuário</span>
+                <input type="text" name="username" placeholder="Usuário" autocomplete="username"
+                       autocapitalize="none" spellcheck="false" required>
+            </label>
+            <label class="campo-pilula campo-pilula-lg">
+                <span class="campo-circulo">
+                    <svg th:replace="~{fragments/icone :: icone('lock')}"></svg>
+                </span>
+                <span class="visually-hidden">Senha</span>
+                <input type="password" name="password" placeholder="Senha" autocomplete="current-password" required>
+            </label>
+        </div>
+
+        <div th:if="${param.error}" class="aviso aviso-perigo" role="alert">Usuário ou senha inválidos.</div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-auto">Entrar</button>
+    </form>
+</main>
+</body>
+</html>
