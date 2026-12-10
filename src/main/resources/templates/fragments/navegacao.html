@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navegacao(aba)" class="navegacao" aria-label="Navegação principal">
+    <a th:replace="~{fragments/navegacao :: item('inicio', '/', 'Início', 'house', ${aba})}"></a>
+    <a th:replace="~{fragments/navegacao :: item('treinos', '/treinos', 'Treinos', 'activity', ${aba})}"></a>
+    <a th:replace="~{fragments/navegacao :: item('rotinas', '/rotinas', 'Rotinas', 'clipboard', ${aba})}"></a>
+    <a th:replace="~{fragments/navegacao :: item('exercicios', '/exercicios', 'Exercícios', 'list', ${aba})}"></a>
+    <a th:replace="~{fragments/navegacao :: item('corpo', '/corpo', 'Corpo', 'user', ${aba})}"></a>
+</nav>
+
+<a th:fragment="item(id, caminho, nome, icone, aba)"
+   th:with="ativo=${id == aba}"
+   th:href="@{${caminho}}"
+   class="navegacao-item"
+   th:classappend="${ativo} ? 'ativo'"
+   th:aria-current="${ativo} ? 'page'"
+   th:aria-label="${ativo} ? null : ${nome}">
+    <svg th:replace="~{fragments/icone :: icone(${icone})}"></svg>
+    <span th:if="${ativo}" th:text="${nome}">Início</span>
+</a>
+</body>
+</html>
