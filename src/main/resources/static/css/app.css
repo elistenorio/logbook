@@ -419,10 +419,65 @@ h3, .h3 {
     width: 100%;
 }
 
+.login-dados {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-4);
+}
+
 .login-campos {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-3);
+}
+
+.caixa-marcar {
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+    min-height: var(--lb-controle-md);
+    cursor: pointer;
+}
+
+.caixa-marcar input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.caixa-marcar-caixa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--lb-texto-inverso);
+    border: 1.5px solid var(--lb-borda-forte);
+    border-radius: var(--bs-border-radius-sm);
+}
+
+.caixa-marcar-caixa .icone {
+    width: 16px;
+    height: 16px;
+    visibility: hidden;
+}
+
+.caixa-marcar input:checked + .caixa-marcar-caixa {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.caixa-marcar input:checked + .caixa-marcar-caixa .icone {
+    visibility: visible;
+}
+
+.caixa-marcar input:focus-visible + .caixa-marcar-caixa {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
 }
 
 .com-navegacao {

@@ -13,21 +13,31 @@
     <h1 class="texto-display text-center mb-0">Cada série<br><span class="text-primary">conta.</span></h1>
 
     <form class="login-formulario" th:action="@{/login}" method="post">
-        <div class="login-campos">
-            <label class="campo-pilula campo-pilula-lg">
-                <span class="campo-circulo">
-                    <svg th:replace="~{fragments/icone :: icone('user')}"></svg>
+        <div class="login-dados">
+            <div class="login-campos">
+                <label class="campo-pilula campo-pilula-lg">
+                    <span class="campo-circulo">
+                        <svg th:replace="~{fragments/icone :: icone('user')}"></svg>
+                    </span>
+                    <span class="visually-hidden">Usuário</span>
+                    <input type="text" name="username" placeholder="Usuário" autocomplete="username"
+                           autocapitalize="none" spellcheck="false" required>
+                </label>
+                <label class="campo-pilula campo-pilula-lg">
+                    <span class="campo-circulo">
+                        <svg th:replace="~{fragments/icone :: icone('lock')}"></svg>
+                    </span>
+                    <span class="visually-hidden">Senha</span>
+                    <input type="password" name="password" placeholder="Senha" autocomplete="current-password" required>
+                </label>
+            </div>
+
+            <label class="caixa-marcar">
+                <input type="checkbox" name="remember-me" checked>
+                <span class="caixa-marcar-caixa">
+                    <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
                 </span>
-                <span class="visually-hidden">Usuário</span>
-                <input type="text" name="username" placeholder="Usuário" autocomplete="username"
-                       autocapitalize="none" spellcheck="false" required>
-            </label>
-            <label class="campo-pilula campo-pilula-lg">
-                <span class="campo-circulo">
-                    <svg th:replace="~{fragments/icone :: icone('lock')}"></svg>
-                </span>
-                <span class="visually-hidden">Senha</span>
-                <input type="password" name="password" placeholder="Senha" autocomplete="current-password" required>
+                Manter conectado
             </label>
         </div>
 
