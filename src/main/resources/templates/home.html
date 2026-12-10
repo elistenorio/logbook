@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'inicio')}">
 <head>
     <title>Início · Logbook</title>
@@ -95,6 +96,13 @@
             </th:block>
         </div>
     </section>
+
+    <footer class="d-flex align-items-center justify-content-center gap-2">
+        <span class="texto-legenda text-body-tertiary">Conectado como <span sec:authentication="name">admin</span></span>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-fantasma">Sair</button>
+        </form>
+    </footer>
 </main>
 </body>
 </html>
