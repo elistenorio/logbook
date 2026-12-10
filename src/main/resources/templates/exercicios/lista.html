@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'exercicios')}">
+<head>
+    <title>Exercícios · Logbook</title>
+</head>
+<body>
+<main class="pagina">
+    <header class="cabecalho-pagina">
+        <h1 class="texto-display flex-grow-1 mb-0">Exercícios</h1>
+        <a th:href="@{/exercicios/novo}" class="btn btn-secondary btn-icone" aria-label="Novo exercício">
+            <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+        </a>
+    </header>
+
+    <form th:replace="~{fragments/lista-exercicios :: busca('/exercicios', ${q}, ${grupo})}"></form>
+
+    <nav th:replace="~{fragments/lista-exercicios :: grupos('/exercicios', ${grupos}, ${grupo}, ${q})}"></nav>
+
+    <div th:unless="${#lists.isEmpty(exercicios)}" class="lista-cartao">
+        <a th:each="exercicio : ${exercicios}" th:href="@{/exercicios/{id}/editar(id=${exercicio.id})}"
+           class="item-exercicio">
+            <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
+            <span class="item-acao">
+                <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+            </span>
+        </a>
+    </div>
+
+    <th:block th:if="${#lists.isEmpty(exercicios)}">
+        <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q})}"></div>
+    </th:block>
+</main>
+</body>
+</html>
