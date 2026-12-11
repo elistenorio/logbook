@@ -16,6 +16,6 @@ public class InicioController {
     @GetMapping("/")
     public String inicio(Model model) {
         model.addAttribute("inicio", inicioService.inicio());
-        return "home";
+        return "inicio/inicio";
     }
 }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'inicio')}">
+<head>
+    <title>Início · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-inicio">
+    <header class="inicio-topo">
+        <span class="etiqueta">
+            <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+            <span th:text="${inicio.hoje}">Terça, 8 de dezembro</span>
+        </span>
+        <h1 class="texto-display mb-0">Qual o treino<br>de <span class="text-primary">hoje?</span></h1>
+    </header>
+
+    <div class="inicio-conteudo">
+        <section th:if="${inicio.emAndamento != null}" class="banner-andamento" aria-labelledby="treino-andamento">
+            <div class="banner-andamento-info">
+                <span class="banner-andamento-status">
+                    <span class="banner-andamento-ponto"></span>
+                    EM ANDAMENTO
+                </span>
+                <h2 class="banner-andamento-nome mb-0" id="treino-andamento" th:text="${inicio.emAndamento.nome}">Push A</h2>
+                <p class="texto-legenda text-body-secondary mb-0" th:text="${inicio.emAndamento.tempo}">Iniciado às 19:42 · 35 min</p>
+            </div>
+            <a th:href="@{/treinos/{id}(id=${inicio.emAndamento.id})}" class="btn btn-primary">Continuar</a>
+        </section>
+
+        <section th:if="${!inicio.temRotinas or !#lists.isEmpty(inicio.rotinas)}" class="inicio-rotinas" aria-labelledby="rotinas-inicio">
+            <h2 class="texto-rotulo text-body-secondary mb-0" id="rotinas-inicio">Rotinas</h2>
+            <div th:unless="${#lists.isEmpty(inicio.rotinas)}" class="lista-rotinas">
+                <th:block th:each="rotina : ${inicio.rotinas}">
+                    <article th:replace="~{fragments/rotinas :: cartao(${rotina})}"></article>
+                </th:block>
+            </div>
+            <div th:unless="${inicio.temRotinas}" class="estado-vazio">
+                <span class="estado-vazio-circulo">
+                    <svg th:replace="~{fragments/icone :: icone('clipboard')}"></svg>
+                </span>
+                <div class="estado-vazio-textos">
+                    <p class="h3 mb-0">Nenhuma rotina ainda</p>
+                    <p class="mb-0 text-body-secondary">Crie uma rotina para começar o treino com os exercícios já prontos.</p>
+                </div>
+                <form th:action="@{/rotinas}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-secondary">Criar rotina</button>
+                </form>
+            </div>
+        </section>
+
+        <form th:action="@{/treinos}" method="post" class="m-0">
+            <button type="submit" class="btn btn-secondary btn-lg w-100">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                Começar treino livre
+            </button>
+        </form>
+
+        <footer class="inicio-conta">
+            <span class="texto-legenda text-body-tertiary">Conectado como <span sec:authentication="name">admin</span></span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-fantasma">Sair</button>
+            </form>
+        </footer>
+    </div>
+</main>
+</body>
+</html>
