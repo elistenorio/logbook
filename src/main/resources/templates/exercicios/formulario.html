@@ -16,7 +16,7 @@
     </style>
 
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{/exercicios}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:href="${volta != null} ? ${volta} : @{/exercicios}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <h1 class="h2 flex-grow-1 mb-0" th:text="${exercicioId == null} ? 'Novo exercício' : 'Editar exercício'">Novo exercício</h1>
@@ -24,6 +24,7 @@
 
     <form class="formulario" th:object="${form}" method="post" novalidate
           th:action="${exercicioId == null} ? @{/exercicios} : @{/exercicios/{id}(id=${exercicioId})}">
+        <input th:if="${volta != null}" type="hidden" name="volta" th:value="${volta}">
         <div>
             <label class="form-label" for="nome">Nome</label>
             <input type="text" class="form-control" th:field="*{nome}" th:errorclass="is-invalid"

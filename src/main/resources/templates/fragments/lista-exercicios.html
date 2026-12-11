@@ -28,7 +28,7 @@
           th:text="|${exercicio.grupoMuscular.nome} · ${exercicio.equipamento.nome}|">Quadríceps · Barra</span>
 </span>
 
-<div th:fragment="nada-encontrado(q)" class="estado-vazio">
+<div th:fragment="nada-encontrado(q, volta)" class="estado-vazio">
     <span class="estado-vazio-circulo">
         <svg th:replace="~{fragments/icone :: icone('search')}"></svg>
     </span>
@@ -36,7 +36,7 @@
         <p class="h3 mb-0">Nada encontrado</p>
         <p class="mb-0 text-body-secondary">Confira o nome ou crie o exercício.</p>
     </div>
-    <a th:unless="${#strings.isEmpty(q)}" th:href="@{/exercicios/novo(nome=${q})}"
+    <a th:unless="${#strings.isEmpty(q)}" th:href="${volta == null} ? @{/exercicios/novo(nome=${q})} : @{/exercicios/novo(nome=${q}, volta=${volta})}"
        class="btn btn-secondary" th:text="|Criar “${q}”|">Criar “remada cavalinho”</a>
 </div>
 </body>

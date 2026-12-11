@@ -28,7 +28,7 @@
     </div>
 
     <th:block th:if="${#lists.isEmpty(exercicios)}">
-        <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q})}"></div>
+        <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q}, null)}"></div>
     </th:block>
 </main>
 </body>

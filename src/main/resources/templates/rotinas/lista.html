@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'rotinas')}">
+<head>
+    <title>Rotinas · Logbook</title>
+</head>
+<body>
+<main class="pagina" th:classappend="${#lists.isEmpty(rotinas)} ? 'pagina-com-vazio'"
+      th:with="principais=${rotinas.?[principal]}, outras=${rotinas.?[!principal]}">
+    <header class="cabecalho-pagina">
+        <h1 class="texto-display flex-grow-1 mb-0">Rotinas</h1>
+        <form th:action="@{/rotinas}" method="post" class="m-0">
+            <button type="submit" class="btn btn-secondary btn-icone" aria-label="Criar rotina">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+            </button>
+        </form>
+    </header>
+
+    <div th:unless="${#lists.isEmpty(rotinas)}" class="secoes-rotinas">
+        <div th:unless="${#lists.isEmpty(principais)}" class="lista-rotinas">
+            <th:block th:each="rotina : ${principais}">
+                <article th:replace="~{fragments/rotinas :: cartao(${rotina})}"></article>
+            </th:block>
+        </div>
+
+        <details th:unless="${#lists.isEmpty(outras)}" class="outras-rotinas">
+            <summary>
+                <span th:text="|Outras rotinas · ${#lists.size(outras)}|">Outras rotinas · 2</span>
+                <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+            </summary>
+            <div class="lista-rotinas">
+                <th:block th:each="rotina : ${outras}">
+                    <article th:replace="~{fragments/rotinas :: cartao(${rotina})}"></article>
+                </th:block>
+            </div>
+        </details>
+    </div>
+
+    <div th:if="${#lists.isEmpty(rotinas)}" class="estado-vazio">
+        <span class="estado-vazio-circulo">
+            <svg th:replace="~{fragments/icone :: icone('clipboard')}"></svg>
+        </span>
+        <div class="estado-vazio-textos">
+            <p class="h3 mb-0">Nenhuma rotina ainda</p>
+            <p class="mb-0 text-body-secondary">Cada rotina guarda os exercícios, as séries e as metas de um treino.</p>
+        </div>
+        <form th:action="@{/rotinas}" method="post" class="m-0">
+            <button type="submit" class="btn btn-secondary">Criar rotina</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

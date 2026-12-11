@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
+<head>
+    <title>Editar rotina · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-detalhe">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/rotinas}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0">Editar rotina</h1>
+    </header>
+
+    <form class="formulario" th:object="${form}" method="post" novalidate
+          th:action="@{/rotinas/{id}(id=${rotinaId})}">
+        <button type="submit" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
+
+        <div class="formulario-grupo">
+            <div>
+                <label class="form-label" for="nome">Nome</label>
+                <input type="text" class="form-control" th:field="*{nome}" th:errorclass="is-invalid"
+                       maxlength="100" autocomplete="off"
+                       th:attr="aria-describedby=${#fields.hasErrors('nome')} ? 'nome-erro'">
+                <div th:if="${#fields.hasErrors('nome')}" class="invalid-feedback" id="nome-erro" th:errors="*{nome}">Já existe uma rotina com esse nome.</div>
+            </div>
+
+            <label class="caixa-marcar">
+                <input type="checkbox" th:field="*{principal}">
+                <span class="caixa-marcar-caixa">
+                    <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+                </span>
+                Mostrar na tela inicial
+            </label>
+
+            <div>
+                <label class="form-label" for="notas">Notas (opcional)</label>
+                <textarea class="form-control campo-notas" th:field="*{notas}" rows="2"
+                          placeholder="Ex.: foco em peito e ombro"></textarea>
+            </div>
+        </div>
+
+        <section class="secao-exercicios-rotina" aria-labelledby="exercicios-titulo">
+            <h2 class="form-label mb-0" id="exercicios-titulo">Exercícios</h2>
+
+            <p th:if="*{#lists.isEmpty(exercicios)}" class="text-body-secondary mb-0">Nenhum exercício ainda.</p>
+
+            <div th:unless="*{#lists.isEmpty(exercicios)}" class="lista-exercicios-rotina">
+                <th:block th:each="item, estado : *{exercicios}">
+                    <div th:if="${exerciciosDaRotina.containsKey(item.id)}" class="exercicio-rotina"
+                         th:with="exercicio=${exerciciosDaRotina.get(item.id)}, i=${estado.index}">
+                        <input type="hidden" th:field="*{exercicios[__${i}__].id}">
+
+                        <div class="exercicio-rotina-topo">
+                            <div class="exercicio-rotina-info">
+                                <span class="h3 mb-0" th:text="${exercicio.nome}">Supino reto com barra</span>
+                                <span class="texto-legenda text-body-secondary"
+                                      th:text="|${exercicio.grupoMuscular.nome} · ${exercicio.equipamento.nome}|">Peito · Barra</span>
+                            </div>
+                            <details class="menu-acoes">
+                                <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
+                                    <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
+                                </summary>
+                                <div class="menu-acoes-lista">
+                                    <button type="submit" class="menu-acoes-item" th:disabled="${estado.first}"
+                                            th:formaction="@{/rotinas/{id}/exercicios/{item}/mover(id=${rotinaId}, item=${item.id}, direcao='cima')}">
+                                        <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
+                                        Subir
+                                    </button>
+                                    <button type="submit" class="menu-acoes-item" th:disabled="${estado.last}"
+                                            th:formaction="@{/rotinas/{id}/exercicios/{item}/mover(id=${rotinaId}, item=${item.id}, direcao='baixo')}">
+                                        <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
+                                        Descer
+                                    </button>
+                                    <button type="submit" class="menu-acoes-item menu-acoes-perigo"
+                                            th:formaction="@{/rotinas/{id}/exercicios/{item}/remover(id=${rotinaId}, item=${item.id})}">
+                                        <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
+                                        Remover
+                                    </button>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="metas">
+                            <label class="meta">
+                                <span class="texto-micro meta-rotulo">Séries</span>
+                                <input type="number" class="form-control campo-meta" inputmode="numeric" min="1" max="10"
+                                       th:field="*{exercicios[__${i}__].seriesAlvo}" th:errorclass="is-invalid">
+                            </label>
+                            <div class="meta" role="group" th:aria-labelledby="|repeticoes-${i}|">
+                                <span class="texto-micro meta-rotulo" th:id="|repeticoes-${i}|">Repetições</span>
+                                <div class="meta-campos">
+                                    <input type="number" class="form-control campo-meta" inputmode="numeric" min="1" max="999"
+                                           aria-label="Repetições mínimas"
+                                           th:field="*{exercicios[__${i}__].repsMin}" th:errorclass="is-invalid">
+                                    <span aria-hidden="true">–</span>
+                                    <input type="number" class="form-control campo-meta" inputmode="numeric" min="1" max="999"
+                                           aria-label="Repetições máximas"
+                                           th:field="*{exercicios[__${i}__].repsMax}" th:errorclass="is-invalid">
+                                </div>
+                            </div>
+                            <label class="meta">
+                                <span class="texto-micro meta-rotulo">Descanso (s)</span>
+                                <input type="number" class="form-control campo-meta campo-meta-largo" inputmode="numeric"
+                                       min="0" max="600" step="5"
+                                       th:field="*{exercicios[__${i}__].descansoSeg}" th:errorclass="is-invalid">
+                            </label>
+                        </div>
+
+                        <div th:if="${#fields.hasErrors('exercicios[__${i}__].*')}" class="invalid-feedback d-block mt-0">
+                            <div th:each="erro : ${#fields.errors('exercicios[__${i}__].*')}" th:text="${erro}">Use de 1 a 10 séries.</div>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+
+            <button type="submit" name="acao" value="adicionar" class="btn btn-secondary btn-lg w-100">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                Adicionar exercício
+            </button>
+        </section>
+
+        <div class="formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar rotina</button>
+            <button type="submit" form="excluir-rotina" class="btn btn-fantasma text-danger"
+                    onclick="return confirm('Excluir esta rotina? Os treinos já feitos com ela continuam no histórico.')">Excluir rotina</button>
+        </div>
+    </form>
+
+    <form id="excluir-rotina" class="d-none" method="post"
+          th:action="@{/rotinas/{id}/excluir(id=${rotinaId})}"></form>
+</main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article th:fragment="cartao(rotina)" class="cartao-rotina">
+    <a th:href="@{/rotinas/{id}(id=${rotina.id})}" class="cartao-rotina-info">
+        <span class="cartao-rotina-nome" th:text="${rotina.nome}">Push A</span>
+        <span class="cartao-rotina-grupos texto-legenda text-body-secondary"
+              th:text="${rotina.resumoDosGrupos()}">Peito · Ombros · Tríceps</span>
+    </a>
+    <form th:action="@{/treinos}" method="post" class="m-0">
+        <input type="hidden" name="rotinaId" th:value="${rotina.id}">
+        <button type="submit" class="btn btn-secondary">Iniciar</button>
+    </form>
+</article>
+</body>
+</html>
