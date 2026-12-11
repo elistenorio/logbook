@@ -4,19 +4,23 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import io.github.elistenorio.logbook.entity.Serie;
 import io.github.elistenorio.logbook.entity.Treino;
 import io.github.elistenorio.logbook.entity.TreinoExercicio;
+import io.github.elistenorio.logbook.entity.enums.Equipamento;
 import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
 
 public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioDoTreino> exercicios) {
 
-    public static TreinoResponse de(Treino treino, Instant agora) {
+    public static TreinoResponse de(Treino treino, Instant agora, Map<Long, List<Serie>> anteriores) {
         long minutos = Math.max(0, Duration.between(treino.getIniciadoEm(), agora).toMinutes());
-        return new TreinoResponse(treino.getId(), treino.getNome(), minutos,
-                treino.getExercicios().stream().map(ExercicioDoTreino::de).toList());
+        return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getExercicios().stream()
+                .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of())))
+                .toList());
     }
 
     public long seriesConcluidas() {
@@ -27,12 +31,32 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
         return exercicios.stream().mapToLong(exercicio -> exercicio.series().size()).sum();
     }
 
-    public record ExercicioDoTreino(Long id, Long exercicioId, String nome, TipoExercicio tipo, List<SerieDoTreino> series) {
+    public record ExercicioDoTreino(Long id, Long exercicioId, String nome, TipoExercicio tipo, String meta,
+                                    List<SerieDoTreino> series) {
 
-        static ExercicioDoTreino de(TreinoExercicio item) {
+        static ExercicioDoTreino de(TreinoExercicio item, List<Serie> anterior) {
             Long exercicioId = item.getExercicio() == null ? null : item.getExercicio().getId();
-            return new ExercicioDoTreino(item.getId(), exercicioId, item.getNome(), item.getTipo(),
-                    item.getSeries().stream().map(SerieDoTreino::de).toList());
+            boolean pesoCorporal = item.getExercicio() != null && item.getExercicio().getEquipamento() == Equipamento.PESO_CORPORAL;
+            List<SerieDoTreino> series = item.getSeries().stream()
+                    .map(serie -> SerieDoTreino.de(serie, serie.getOrdem() <= anterior.size()
+                            ? Anterior.de(anterior.get(serie.getOrdem() - 1), item.getTipo(), pesoCorporal) : null))
+                    .toList();
+            return new ExercicioDoTreino(item.getId(), exercicioId, item.getNome(), item.getTipo(), meta(item), series);
+        }
+
+        private static String meta(TreinoExercicio item) {
+            List<String> partes = new ArrayList<>();
+            Integer min = item.getRepsMin();
+            Integer max = item.getRepsMax();
+            if (min != null && max != null && !min.equals(max)) {
+                partes.add(min + "–" + max + " reps");
+            } else if (min != null || max != null) {
+                partes.add((min != null ? min : max) + " reps");
+            }
+            if (item.getDescansoSeg() != null) {
+                partes.add("descanso " + item.getDescansoSeg() + " s");
+            }
+            return partes.isEmpty() ? null : String.join(" · ", partes);
         }
 
         public boolean porDistancia() {
@@ -41,18 +65,51 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
     }
 
     public record SerieDoTreino(Long id, int ordem, String peso, Integer reps, String distanciaKm, Integer duracaoMin,
-                                boolean concluida) {
+                                boolean concluida, Anterior anterior) {
 
-        static SerieDoTreino de(Serie serie) {
-            String distancia = serie.getDistanciaM() == null ? null
-                    : texto(BigDecimal.valueOf(serie.getDistanciaM()).divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP));
-            Integer duracao = serie.getDuracaoSeg() == null ? null : serie.getDuracaoSeg() / 60;
-            return new SerieDoTreino(serie.getId(), serie.getOrdem(), texto(serie.getPeso()), serie.getReps(),
-                    distancia, duracao, serie.isConcluida());
+        static SerieDoTreino de(Serie serie, Anterior anterior) {
+            return new SerieDoTreino(serie.getId(), serie.getOrdem(), semZeros(serie.getPeso()), serie.getReps(),
+                    km(serie.getDistanciaM()), minutos(serie.getDuracaoSeg()), serie.isConcluida(), anterior);
         }
+    }
 
-        private static String texto(BigDecimal valor) {
-            return valor == null ? null : valor.stripTrailingZeros().toPlainString();
+    public record Anterior(String texto, String peso, Integer reps, String distanciaKm, Integer duracaoMin) {
+
+        static Anterior de(Serie serie, TipoExercicio tipo, boolean pesoCorporal) {
+            String peso = virgula(semZeros(serie.getPeso()));
+            String distancia = virgula(km(serie.getDistanciaM()));
+            String texto;
+            if (tipo == TipoExercicio.DISTANCIA_TEMPO) {
+                List<String> partes = new ArrayList<>();
+                if (distancia != null) {
+                    partes.add(distancia + " km");
+                }
+                if (serie.getDuracaoSeg() != null) {
+                    partes.add(String.format("%d:%02d", serie.getDuracaoSeg() / 60, serie.getDuracaoSeg() % 60));
+                }
+                texto = partes.isEmpty() ? "—" : String.join(" · ", partes);
+            } else if (serie.getPeso() == null || serie.getPeso().signum() == 0) {
+                texto = serie.getReps() + " reps";
+            } else {
+                texto = (pesoCorporal ? "+" : "") + peso + " × " + serie.getReps();
+            }
+            return new Anterior(texto, peso, serie.getReps(), distancia, minutos(serie.getDuracaoSeg()));
         }
+    }
+
+    private static String semZeros(BigDecimal valor) {
+        return valor == null ? null : valor.stripTrailingZeros().toPlainString();
+    }
+
+    private static String km(Integer metros) {
+        return metros == null ? null : semZeros(BigDecimal.valueOf(metros).divide(BigDecimal.valueOf(1000), 2, RoundingMode.HALF_UP));
+    }
+
+    private static Integer minutos(Integer segundos) {
+        return segundos == null ? null : segundos / 60;
+    }
+
+    private static String virgula(String valor) {
+        return valor == null ? null : valor.replace('.', ',');
     }
 }
