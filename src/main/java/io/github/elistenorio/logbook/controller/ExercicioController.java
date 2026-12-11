@@ -38,19 +38,24 @@ public class ExercicioController {
     }
 
     @GetMapping("/exercicios/novo")
-    public String novo(@RequestParam(required = false) String nome, Model model) {
+    public String novo(@RequestParam(required = false) String nome,
+                       @RequestParam(required = false) String volta, Model model) {
         model.addAttribute("form", ExercicioRequest.novo(nome));
+        model.addAttribute("volta", voltaSegura(volta));
         return formulario(model, null);
     }
 
     @PostMapping("/exercicios")
-    public String criar(@Valid @ModelAttribute("form") ExercicioRequest request, BindingResult resultado, Model model) {
+    public String criar(@Valid @ModelAttribute("form") ExercicioRequest request, BindingResult resultado,
+                        @RequestParam(required = false) String volta, Model model) {
+        String destino = voltaSegura(volta);
         exercicioService.validar(request, null, resultado);
         if (resultado.hasErrors()) {
+            model.addAttribute("volta", destino);
             return formulario(model, null);
         }
         exercicioService.criar(request);
-        return "redirect:/exercicios";
+        return "redirect:" + (destino == null ? "/exercicios" : destino);
     }
 
     @GetMapping("/exercicios/{id}/editar")
@@ -83,5 +88,11 @@ public class ExercicioController {
         model.addAttribute("equipamentos", List.of(Equipamento.values()));
         model.addAttribute("tipos", List.of(TipoExercicio.values()));
         return "exercicios/formulario";
+    }
+
+    private static String voltaSegura(String volta) {
+        boolean segura = volta != null && volta.startsWith("/") && !volta.startsWith("//")
+                && !volta.contains("\\") && volta.chars().noneMatch(Character::isISOControl);
+        return segura ? volta : null;
     }
 }
