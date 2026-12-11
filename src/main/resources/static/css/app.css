@@ -1406,6 +1406,135 @@ textarea.campo-notas-treino {
     color: var(--bs-secondary-color);
 }
 
+.campos-medidas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--lb-espaco-4) var(--lb-espaco-3);
+}
+
+.campo-medida {
+    min-width: 0;
+}
+
+.medidas-cm > summary {
+    width: fit-content;
+}
+
+.medidas-cm[open] > summary {
+    display: none;
+}
+
+.medidas-cm fieldset {
+    margin: 0;
+}
+
+.corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+}
+
+.corpo-resumo {
+    display: flex;
+    gap: var(--lb-espaco-4);
+}
+
+.corpo-resumo-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lb-espaco-2);
+    min-width: 0;
+}
+
+.corpo-resumo-item .texto-display {
+    white-space: nowrap;
+}
+
+.corpo-legenda {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.corpo-bolinha {
+    width: 8px;
+    height: 8px;
+    background-color: var(--bs-primary);
+    border-radius: 50%;
+}
+
+.corpo-bolinha-direito {
+    background-color: var(--bs-secondary-color);
+}
+
+.corpo-resumo .etiqueta .icone {
+    color: var(--bs-body-color);
+}
+
+.corpo-grafico {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-4);
+    padding: var(--lb-espaco-4);
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.corpo-periodos {
+    display: flex;
+    gap: var(--lb-espaco-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.corpo-periodos::-webkit-scrollbar {
+    display: none;
+}
+
+.corpo-grafico-area {
+    position: relative;
+    height: 150px;
+}
+
+.corpo-grafico-datas {
+    display: flex;
+    justify-content: space-between;
+    padding-right: 30px;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    color: var(--bs-tertiary-color);
+}
+
+.corpo-grafico-vazio {
+    padding: var(--lb-espaco-6) 0;
+    text-align: center;
+}
+
+.item-medida {
+    padding-right: var(--lb-espaco-2);
+}
+
+.item-medida .item-acao {
+    color: var(--bs-secondary-color);
+}
+
+.variacoes {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+}
+
+.variacoes .icone {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'corpo')}">
+<head>
+    <title>Corpo · Logbook</title>
+</head>
+<body>
+<main class="pagina" th:classappend="${corpo.vazio()} ? 'pagina-com-vazio'">
+    <header class="cabecalho-pagina">
+        <h1 class="texto-display flex-grow-1 mb-0">Corpo</h1>
+        <a th:href="@{/corpo/registrar}" class="btn btn-secondary btn-icone" aria-label="Registrar medidas">
+            <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+        </a>
+    </header>
+
+    <div th:unless="${corpo.vazio()}" class="corpo">
+        <nav class="chips" aria-label="Escolher medida">
+            <a th:each="pilula : ${corpo.pilulas}"
+               th:href="${periodo == null} ? @{/corpo(tipo=${pilula.chave})} : @{/corpo(tipo=${pilula.chave}, periodo=${periodo})}"
+               class="chip" th:classappend="${pilula.selecionada} ? 'selecionado'"
+               th:aria-current="${pilula.selecionada} ? 'true'" th:text="${pilula.nome}">Peso</a>
+        </nav>
+
+        <div class="corpo-resumo">
+            <div th:each="item : ${corpo.resumo}" class="corpo-resumo-item">
+                <span th:if="${item.lado != null}" class="corpo-legenda texto-legenda text-body-secondary">
+                    <span class="corpo-bolinha" th:classappend="${item.lado == 'Direito'} ? 'corpo-bolinha-direito'"></span>
+                    <span th:text="${item.lado}">Esquerdo</span>
+                </span>
+                <p class="texto-display mb-0" th:text="${item.valor}">82,4 kg</p>
+                <span th:if="${item.variacao != null}" class="etiqueta">
+                    <th:block th:if="${item.variacao.sinal > 0}"><svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg></th:block>
+                    <th:block th:if="${item.variacao.sinal < 0}"><svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg></th:block>
+                    <span th:text="${item.variacao.texto}">1,7 kg em 30 dias</span>
+                </span>
+            </div>
+        </div>
+
+        <section class="corpo-grafico" aria-label="Gráfico">
+            <nav class="corpo-periodos" aria-label="Período">
+                <a th:each="p : ${corpo.periodos}"
+                   th:href="@{/corpo(tipo=${corpo.pilulas.?[selecionada][0].chave}, periodo=${p.codigo})}"
+                   class="chip" th:classappend="${p.selecionado} ? 'selecionado'"
+                   th:aria-current="${p.selecionado} ? 'true'" th:text="${p.nome}">30 dias</a>
+            </nav>
+            <th:block th:if="${corpo.temGrafico()}">
+                <div class="corpo-grafico-area">
+                    <canvas id="grafico-corpo" role="img" aria-label="Evolução da medida no período"></canvas>
+                </div>
+                <div class="corpo-grafico-datas">
+                    <span th:text="${corpo.inicio}">10/11</span>
+                    <span th:text="${corpo.fim}">08/12</span>
+                </div>
+                <script type="application/json" id="dados-grafico" th:utext="${corpo.graficoJson}"></script>
+            </th:block>
+            <p th:unless="${corpo.temGrafico()}" class="corpo-grafico-vazio texto-legenda text-body-secondary mb-0">Nenhum registro nesse período.</p>
+        </section>
+
+        <div class="historico">
+            <section th:each="mes, estado : ${corpo.historico}" class="historico-mes" th:aria-labelledby="|mes-${estado.index}|">
+                <h2 class="texto-rotulo text-body-secondary mb-0" th:id="|mes-${estado.index}|" th:text="${mes.mes}">Dezembro</h2>
+                <div class="lista-cartao">
+                    <a th:each="registro : ${mes.registros}" th:href="@{/corpo/dias/{data}(data=${registro.data})}"
+                       class="item-exercicio item-treino item-medida">
+                        <span class="selo-data">
+                            <span class="selo-data-dia" th:text="${registro.dia}">8</span>
+                            <span class="selo-data-semana" th:text="${registro.diaDaSemana}">TER</span>
+                        </span>
+                        <span class="item-exercicio-info">
+                            <span class="item-exercicio-nome" th:text="${registro.valor}">82,4 kg</span>
+                            <span class="variacoes texto-legenda text-body-secondary">
+                                <th:block th:each="variacao, v : ${registro.variacoes}">
+                                    <span th:unless="${v.first}">&nbsp;·&nbsp;</span>
+                                    <th:block th:if="${variacao.sinal > 0}"><svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg></th:block>
+                                    <th:block th:if="${variacao.sinal < 0}"><svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg></th:block>
+                                    <span th:text="${variacao.texto}">0,3</span>
+                                </th:block>
+                            </span>
+                        </span>
+                        <span class="item-acao">
+                            <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+                        </span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
+        <script th:src="@{/js/grafico-corpo.js}" defer></script>
+    </div>
+
+    <div th:if="${corpo.vazio()}" class="estado-vazio">
+        <span class="estado-vazio-circulo">
+            <svg th:replace="~{fragments/icone :: icone('user')}"></svg>
+        </span>
+        <div class="estado-vazio-textos">
+            <p class="h3 mb-0">Nenhuma medida ainda</p>
+            <p class="mb-0 text-body-secondary">Registre o peso e as medidas para acompanhar a evolução no gráfico.</p>
+        </div>
+        <a th:href="@{/corpo/registrar}" class="btn btn-secondary">Registrar medidas</a>
+    </div>
+</main>
+</body>
+</html>
