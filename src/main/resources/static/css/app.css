@@ -269,6 +269,7 @@ h3, .h3 {
 }
 
 .form-label {
+    display: block;
     margin-bottom: var(--lb-espaco-2);
     font-size: 0.875rem;
     line-height: 1.25rem;
@@ -494,11 +495,88 @@ h3, .h3 {
     padding: var(--lb-espaco-4) var(--lb-espaco-4) 0;
 }
 
+.pagina-detalhe {
+    gap: var(--lb-espaco-2);
+    padding-bottom: calc(var(--lb-espaco-8) + env(safe-area-inset-bottom));
+}
+
 .cabecalho-pagina {
     display: flex;
     align-items: center;
     gap: var(--lb-espaco-2);
     min-height: var(--lb-controle-md);
+}
+
+.cabecalho-detalhe {
+    gap: var(--lb-espaco-3);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+}
+
+.formulario-acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+}
+
+.campo-ajuda {
+    margin: var(--lb-espaco-2) 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-tertiary-color);
+}
+
+.opcoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lb-espaco-2);
+}
+
+.opcao {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+}
+
+.opcao input:checked ~ .chip {
+    color: var(--lb-texto-inverso);
+    background-color: var(--lb-acao-primaria);
+}
+
+.opcao input:focus-visible ~ .chip {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.opcoes-mais[open] {
+    flex-basis: 100%;
+}
+
+.opcoes-mais[open] > summary {
+    display: none;
+}
+
+.chip-mais {
+    gap: var(--lb-espaco-1);
+    padding: 0 var(--lb-espaco-4) 0 var(--lb-espaco-3);
+    list-style: none;
+    cursor: pointer;
+    background-color: transparent;
+    border: 1px solid var(--lb-borda-forte);
+}
+
+.chip-mais::-webkit-details-marker {
+    display: none;
+}
+
+.chip-mais .icone {
+    width: 16px;
+    height: 16px;
 }
 
 .chips {

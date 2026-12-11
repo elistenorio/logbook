@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
+<head>
+    <title th:text="|${exercicioId == null ? 'Novo exercício' : 'Editar exercício'} · Logbook|">Novo exercício · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-detalhe">
+    <style th:inline="css">
+        /*[# th:each="g : ${grupos}"]*/
+        .formulario:has(input[name="grupoMuscular"][value="[(${g})]"]:checked) .opcao:has(input[name="gruposSecundarios"][value="[(${g})]"]) {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        /*[/]*/
+    </style>
+
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/exercicios}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0" th:text="${exercicioId == null} ? 'Novo exercício' : 'Editar exercício'">Novo exercício</h1>
+    </header>
+
+    <form class="formulario" th:object="${form}" method="post" novalidate
+          th:action="${exercicioId == null} ? @{/exercicios} : @{/exercicios/{id}(id=${exercicioId})}">
+        <div>
+            <label class="form-label" for="nome">Nome</label>
+            <input type="text" class="form-control" th:field="*{nome}" th:errorclass="is-invalid"
+                   maxlength="100" autocomplete="off"
+                   th:attr="aria-describedby=${#fields.hasErrors('nome')} ? 'nome-erro'">
+            <div th:if="${#fields.hasErrors('nome')}" class="invalid-feedback" id="nome-erro" th:errors="*{nome}">Já existe um exercício com esse nome.</div>
+        </div>
+
+        <fieldset th:replace="~{fragments/opcoes :: opcoes('grupoMuscular', 'Grupo muscular', false,
+                  ${grupos.?[frequente]}, ${grupos.?[!frequente]},
+                  ${form.grupoMuscular != null and !form.grupoMuscular.frequente}, null)}"></fieldset>
+
+        <fieldset th:replace="~{fragments/opcoes :: opcoes('gruposSecundarios', 'Músculos secundários (opcional)', true,
+                  ${grupos.?[frequente]}, ${grupos.?[!frequente]},
+                  ${form.gruposSecundarios != null and !form.gruposSecundarios.?[!frequente].isEmpty()},
+                  'Contam meia série no volume de cada músculo.')}"></fieldset>
+
+        <fieldset th:replace="~{fragments/opcoes :: opcoes('equipamento', 'Equipamento', false,
+                  ${equipamentos.?[frequente]}, ${equipamentos.?[!frequente]},
+                  ${form.equipamento != null and !form.equipamento.frequente}, null)}"></fieldset>
+
+        <fieldset th:replace="~{fragments/opcoes :: opcoes('tipo', 'Tipo', false, ${tipos}, null, false,
+                  'Só dá para mudar enquanto o exercício não tiver séries.')}"></fieldset>
+
+        <div class="formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar exercício</button>
+            <button th:if="${exercicioId != null}" type="submit" form="excluir-exercicio"
+                    class="btn btn-fantasma text-danger"
+                    onclick="return confirm('Excluir este exercício? Ele sai do catálogo e das rotinas. Os treinos já feitos continuam no histórico.')">Excluir exercício</button>
+        </div>
+    </form>
+
+    <form th:if="${exercicioId != null}" id="excluir-exercicio" class="d-none" method="post"
+          th:action="@{/exercicios/{id}/excluir(id=${exercicioId})}"></form>
+</main>
+</body>
+</html>

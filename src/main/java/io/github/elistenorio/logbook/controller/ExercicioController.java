@@ -1,12 +1,22 @@
 package io.github.elistenorio.logbook.controller;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import io.github.elistenorio.logbook.dto.ExercicioRequest;
+import io.github.elistenorio.logbook.entity.enums.Equipamento;
 import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
+import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
 import io.github.elistenorio.logbook.service.ExercicioService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -25,5 +35,53 @@ public class ExercicioController {
         model.addAttribute("grupos", exercicioService.gruposEmUso());
         model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
         return "exercicios/lista";
+    }
+
+    @GetMapping("/exercicios/novo")
+    public String novo(@RequestParam(required = false) String nome, Model model) {
+        model.addAttribute("form", ExercicioRequest.novo(nome));
+        return formulario(model, null);
+    }
+
+    @PostMapping("/exercicios")
+    public String criar(@Valid @ModelAttribute("form") ExercicioRequest request, BindingResult resultado, Model model) {
+        exercicioService.validar(request, null, resultado);
+        if (resultado.hasErrors()) {
+            return formulario(model, null);
+        }
+        exercicioService.criar(request);
+        return "redirect:/exercicios";
+    }
+
+    @GetMapping("/exercicios/{id}/editar")
+    public String editar(@PathVariable Long id, Model model) {
+        model.addAttribute("form", exercicioService.formulario(id));
+        return formulario(model, id);
+    }
+
+    @PostMapping("/exercicios/{id}")
+    public String atualizar(@PathVariable Long id,
+                            @Valid @ModelAttribute("form") ExercicioRequest request, BindingResult resultado,
+                            Model model) {
+        exercicioService.validar(request, id, resultado);
+        if (resultado.hasErrors()) {
+            return formulario(model, id);
+        }
+        exercicioService.atualizar(id, request);
+        return "redirect:/exercicios";
+    }
+
+    @PostMapping("/exercicios/{id}/excluir")
+    public String excluir(@PathVariable Long id) {
+        exercicioService.excluir(id);
+        return "redirect:/exercicios";
+    }
+
+    private String formulario(Model model, Long id) {
+        model.addAttribute("exercicioId", id);
+        model.addAttribute("grupos", List.of(GrupoMuscular.values()));
+        model.addAttribute("equipamentos", List.of(Equipamento.values()));
+        model.addAttribute("tipos", List.of(TipoExercicio.values()));
+        return "exercicios/formulario";
     }
 }
