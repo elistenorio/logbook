@@ -7,19 +7,20 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum GrupoMuscular {
 
-    PEITO("Peito"),
-    COSTAS("Costas"),
-    OMBROS("Ombros"),
-    BICEPS("Bíceps"),
-    TRICEPS("Tríceps"),
-    ANTEBRACO("Antebraço"),
-    QUADRICEPS("Quadríceps"),
-    POSTERIORES("Posteriores"),
-    GLUTEOS("Glúteos"),
-    ADUTORES("Adutores"),
-    PANTURRILHAS("Panturrilhas"),
-    ABDOMEN("Abdômen"),
-    CARDIO("Cardio");
+    PEITO("Peito", true),
+    COSTAS("Costas", true),
+    OMBROS("Ombros", true),
+    BICEPS("Bíceps", true),
+    TRICEPS("Tríceps", true),
+    ANTEBRACO("Antebraço", false),
+    QUADRICEPS("Quadríceps", true),
+    POSTERIORES("Posteriores", false),
+    GLUTEOS("Glúteos", false),
+    ADUTORES("Adutores", false),
+    PANTURRILHAS("Panturrilhas", false),
+    ABDOMEN("Abdômen", false),
+    CARDIO("Cardio", false);
 
     private final String nome;
+    private final boolean frequente;
 }

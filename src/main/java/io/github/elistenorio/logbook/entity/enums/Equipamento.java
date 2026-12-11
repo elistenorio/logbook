@@ -7,14 +7,15 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Equipamento {
 
-    BARRA("Barra"),
-    HALTER("Halteres"),
-    MAQUINA("Máquina"),
-    CABO("Cabo"),
-    PESO_CORPORAL("Peso corporal"),
-    KETTLEBELL("Kettlebell"),
-    ELASTICO("Elástico"),
-    OUTRO("Outro");
+    BARRA("Barra", true),
+    HALTER("Halteres", true),
+    MAQUINA("Máquina", true),
+    CABO("Cabo", true),
+    PESO_CORPORAL("Peso corporal", true),
+    KETTLEBELL("Kettlebell", false),
+    ELASTICO("Elástico", false),
+    OUTRO("Outro", false);
 
     private final String nome;
+    private final boolean frequente;
 }

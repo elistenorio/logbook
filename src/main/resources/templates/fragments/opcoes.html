@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<fieldset th:fragment="opcoes(campo, rotulo, multipla, visiveis, escondidos, aberto, ajuda)" class="campo-opcoes">
+    <legend class="form-label" th:text="${rotulo}">Grupo muscular</legend>
+    <div class="opcoes">
+        <th:block th:each="opcao : ${visiveis}">
+            <label th:replace="~{fragments/opcoes :: opcao(${campo}, ${multipla}, ${opcao})}"></label>
+        </th:block>
+        <details th:unless="${escondidos == null or #lists.isEmpty(escondidos)}" class="opcoes-mais" th:open="${aberto}">
+            <summary class="chip chip-mais">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                Mais
+            </summary>
+            <div class="opcoes">
+                <th:block th:each="opcao : ${escondidos}">
+                    <label th:replace="~{fragments/opcoes :: opcao(${campo}, ${multipla}, ${opcao})}"></label>
+                </th:block>
+            </div>
+        </details>
+    </div>
+    <p th:if="${ajuda != null}" class="campo-ajuda" th:text="${ajuda}">Contam meia série no volume de cada músculo.</p>
+    <p th:if="${#fields.hasErrors(campo)}" class="invalid-feedback d-block mb-0" th:errors="*{__${campo}__}">Escolha uma opção.</p>
+</fieldset>
+
+<label th:fragment="opcao(campo, multipla, opcao)" class="opcao">
+    <input th:if="${multipla}" type="checkbox" class="visually-hidden" th:field="*{__${campo}__}" th:value="${opcao}">
+    <input th:unless="${multipla}" type="radio" class="visually-hidden" th:field="*{__${campo}__}" th:value="${opcao}">
+    <span class="chip" th:text="${opcao.nome}">Peito</span>
+</label>
+</body>
+</html>
