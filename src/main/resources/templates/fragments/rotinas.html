@@ -6,6 +6,10 @@
         <span class="cartao-rotina-nome" th:text="${rotina.nome}">Push A</span>
         <span class="cartao-rotina-grupos texto-legenda text-body-secondary"
               th:text="${rotina.resumoDosGrupos()}">Peito · Ombros · Tríceps</span>
+        <span th:if="${rotina.haQuantoTempo()}" class="texto-legenda texto-com-icone text-body-secondary">
+            <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+            <span th:text="${rotina.haQuantoTempo()}">há 8 dias</span>
+        </span>
     </a>
     <form th:action="@{/treinos}" method="post" class="m-0">
         <input type="hidden" name="rotinaId" th:value="${rotina.id}">

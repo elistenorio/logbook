@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
 import io.github.elistenorio.logbook.dto.TreinoResponse;
 import io.github.elistenorio.logbook.entity.Exercicio;
@@ -188,6 +189,47 @@ public class TreinoService {
         treinoRepository.delete(buscar(id));
     }
 
+    public boolean finalizado(Long id) {
+        return treinoRepository.findById(id)
+                .map(treino -> treino.getFinalizadoEm() != null)
+                .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
+    }
+
+    public ResumoTreinoResponse resumo(Long id) {
+        return ResumoTreinoResponse.de(buscar(id), Instant.now());
+    }
+
+    public ResumoTreinoResponse feito(Long id) {
+        Treino treino = buscarFinalizado(id);
+        return ResumoTreinoResponse.de(treino, treino.getFinalizadoEm());
+    }
+
+    @Transactional
+    public void finalizar(Long id, String notas) {
+        Treino treino = buscar(id);
+        List<TreinoExercicio> itens = treino.getExercicios();
+        for (TreinoExercicio item : itens) {
+            item.getSeries().removeIf(serie -> !serie.isConcluida());
+            for (int i = 0; i < item.getSeries().size(); i++) {
+                item.getSeries().get(i).setOrdem(i + 1);
+            }
+        }
+        itens.removeIf(item -> item.getSeries().isEmpty());
+        if (itens.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Conclua pelo menos uma série para finalizar o treino.");
+        }
+        for (int i = 0; i < itens.size(); i++) {
+            itens.get(i).setOrdem(i + 1);
+        }
+        treino.setNotas(notas == null || notas.isBlank() ? null : notas.strip());
+        treino.setFinalizadoEm(Instant.now());
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        treinoRepository.delete(buscarFinalizado(id));
+    }
+
     private List<Serie> anterior(TreinoExercicio item) {
         Exercicio exercicio = item.getExercicio();
         if (exercicio == null) {
@@ -253,6 +295,12 @@ public class TreinoService {
     private Treino buscar(Long id) {
         return treinoRepository.findComExerciciosById(id)
                 .filter(treino -> treino.getFinalizadoEm() == null)
+                .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
+    }
+
+    private Treino buscarFinalizado(Long id) {
+        return treinoRepository.findComExerciciosById(id)
+                .filter(treino -> treino.getFinalizadoEm() != null)
                 .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
     }
 

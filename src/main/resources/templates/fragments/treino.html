@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="metricas(resumo, rotuloSeries)" class="metricas">
+    <div class="metrica">
+        <span class="metrica-valor" th:text="${resumo.duracao()}">55 min</span>
+        <span class="metrica-rotulo">Duração</span>
+    </div>
+    <div class="metrica">
+        <span class="metrica-valor" th:text="${resumo.exercicios.size()}">4</span>
+        <span class="metrica-rotulo">Exercícios</span>
+    </div>
+    <div class="metrica">
+        <span class="metrica-valor" th:text="${resumo.seriesConcluidas()}">11</span>
+        <span class="metrica-rotulo" th:text="${rotuloSeries}">Séries concluídas</span>
+    </div>
+    <div class="metrica">
+        <span class="metrica-valor" th:text="${resumo.volume()}">3.834 kg</span>
+        <span class="metrica-rotulo">Volume</span>
+    </div>
+</div>
+</body>
+</html>

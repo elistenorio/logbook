@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'treinos')}">
+<head>
+    <title th:text="|${treino.nome} · Logbook|">Push A · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-detalhe treino-feito">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0" th:text="${treino.nome}">Push A</h1>
+    </header>
+
+    <div class="treino-feito-conteudo">
+        <section class="treino-feito-numeros">
+            <div class="etiquetas">
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+                    <span th:text="${treino.data()}">Terça, 8 de dezembro</span>
+                </span>
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+                    <span th:text="${treino.horario()}">19:42 – 20:37</span>
+                </span>
+            </div>
+            <div th:replace="~{fragments/treino :: metricas(${treino}, 'Séries')}"></div>
+        </section>
+
+        <section th:if="${treino.notas}" class="treino-feito-notas" aria-labelledby="titulo-notas">
+            <h2 id="titulo-notas" class="texto-rotulo text-body-secondary mb-0">Notas</h2>
+            <p class="caixa-notas mb-0" th:text="${treino.notas}">Ombro direito incomodou no supino.</p>
+        </section>
+
+        <section class="treino-feito-exercicios" aria-label="Exercícios">
+            <article th:each="exercicio : ${treino.exercicios}" class="cartao-exercicio-feito">
+                <h2 class="cartao-exercicio-feito-nome mb-0">
+                    <span class="cartao-exercicio-feito-numero" th:text="${exercicio.numero}">1</span>
+                    <span th:text="${exercicio.nome}">Supino reto (barra)</span>
+                </h2>
+                <ol class="series-feitas" th:classappend="${exercicio.porDistancia} ? 'series-feitas-largas'">
+                    <li th:each="serie : ${exercicio.series}" class="pilula-serie" th:text="${serie}">80 × 10</li>
+                </ol>
+            </article>
+        </section>
+
+        <form method="post" class="text-center m-0" th:action="@{/treinos/{id}/excluir(id=${treino.id})}">
+            <button type="submit" class="btn btn-fantasma text-danger"
+                    onclick="return confirm('Excluir este treino? Ele e as séries dele serão apagados.')">Excluir treino</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

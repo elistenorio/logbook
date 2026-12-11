@@ -1,5 +1,6 @@
 package io.github.elistenorio.logbook.service;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +23,7 @@ import io.github.elistenorio.logbook.entity.Rotina;
 import io.github.elistenorio.logbook.entity.RotinaExercicio;
 import io.github.elistenorio.logbook.repository.ExercicioRepository;
 import io.github.elistenorio.logbook.repository.RotinaRepository;
+import io.github.elistenorio.logbook.repository.TreinoRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -33,9 +35,14 @@ public class RotinaService {
 
     private final RotinaRepository rotinaRepository;
     private final ExercicioRepository exercicioRepository;
+    private final TreinoRepository treinoRepository;
 
     public List<RotinaResponse> listar() {
-        return rotinaRepository.findAllByOrderByCriadoEmAscIdAsc().stream().map(RotinaResponse::de).toList();
+        Map<Long, Instant> ultimos = treinoRepository.findUltimosPorRotina().stream()
+                .collect(Collectors.toMap(TreinoRepository.UltimoTreino::getRotinaId, TreinoRepository.UltimoTreino::getFinalizadoEm));
+        return rotinaRepository.findAllByOrderByCriadoEmAscIdAsc().stream()
+                .map(rotina -> RotinaResponse.de(rotina, ultimos.get(rotina.getId())))
+                .toList();
     }
 
     public RotinaRequest formulario(Long id) {
