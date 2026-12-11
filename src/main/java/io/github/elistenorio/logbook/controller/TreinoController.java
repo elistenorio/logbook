@@ -38,7 +38,32 @@ public class TreinoController {
 
     @GetMapping("/treinos/{id}")
     public String treino(@PathVariable Long id, Model model) {
+        if (treinoService.finalizado(id)) {
+            model.addAttribute("treino", treinoService.feito(id));
+            return "treinos/detalhe";
+        }
         return pagina(model, id);
+    }
+
+    @GetMapping("/treinos/{id}/finalizar")
+    public String resumo(@PathVariable Long id, Model model) {
+        if (treinoService.finalizado(id)) {
+            return "redirect:/treinos/" + id;
+        }
+        model.addAttribute("resumo", treinoService.resumo(id));
+        return "treinos/finalizar";
+    }
+
+    @PostMapping("/treinos/{id}/finalizar")
+    public String finalizar(@PathVariable Long id, @RequestParam(required = false) String notas) {
+        treinoService.finalizar(id, notas);
+        return "redirect:/treinos/" + id;
+    }
+
+    @PostMapping("/treinos/{id}/excluir")
+    public String excluir(@PathVariable Long id) {
+        treinoService.excluir(id);
+        return "redirect:/";
     }
 
     @GetMapping("/treinos/{id}/adicionar")

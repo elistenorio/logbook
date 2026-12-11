@@ -1206,6 +1206,156 @@ textarea.campo-notas {
     width: 100%;
 }
 
+.resumo-conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+    margin: 0;
+    padding-top: var(--lb-espaco-2);
+}
+
+.resumo-destaque,
+.resumo-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-espaco-4);
+    text-align: center;
+}
+
+.resumo-ilustracao {
+    width: 188px;
+    height: auto;
+    margin-bottom: -31px;
+}
+
+.resumo-vazio {
+    flex: 1;
+    justify-content: center;
+    gap: var(--lb-espaco-3);
+    padding: var(--lb-espaco-2) 0 var(--lb-espaco-4);
+}
+
+.resumo-treino .acoes-fixas {
+    padding-top: var(--lb-espaco-3);
+}
+
+textarea.campo-notas-treino {
+    min-height: 112px;
+}
+
+.metricas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lb-espaco-3);
+}
+
+.metrica {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-1);
+    min-width: 0;
+    padding: var(--lb-espaco-4);
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.metrica-valor {
+    overflow: hidden;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 2.125rem;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.metrica-rotulo {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-secondary-color);
+}
+
+.treino-feito-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+}
+
+.treino-feito-numeros {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-4);
+}
+
+.treino-feito-notas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+}
+
+.caixa-notas {
+    padding: var(--lb-espaco-3) var(--lb-espaco-4);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius);
+}
+
+.treino-feito-exercicios {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+}
+
+.cartao-exercicio-feito {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+    padding: var(--lb-espaco-4);
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.cartao-exercicio-feito-nome {
+    display: flex;
+    gap: var(--lb-espaco-2);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    letter-spacing: 0;
+}
+
+.cartao-exercicio-feito-numero {
+    color: var(--bs-secondary-color);
+}
+
+.series-feitas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lb-espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.series-feitas-largas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pilula-serie {
+    overflow: hidden;
+    padding: var(--lb-espaco-1) var(--lb-espaco-3);
+    line-height: 1.5rem;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius-pill);
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

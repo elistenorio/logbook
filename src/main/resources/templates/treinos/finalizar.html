@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
+<head>
+    <title>Finalizar treino · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-detalhe pagina-com-acoes resumo-treino">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/treinos/{id}(id=${resumo.id})}" class="btn btn-secondary btn-icone" aria-label="Voltar ao treino">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0">Finalizar treino</h1>
+    </header>
+
+    <form th:if="${resumo.temSeries()}" method="post" class="resumo-conteudo"
+          th:action="@{/treinos/{id}/finalizar(id=${resumo.id})}">
+        <section class="resumo-destaque">
+            <img th:src="@{/img/ilustracao-resumo.svg}" src="/img/ilustracao-resumo.svg" class="resumo-ilustracao"
+                 width="188" height="151" alt="">
+            <h2 class="texto-display mb-0">Mandou bem<br>no <span class="text-primary" th:text="|${resumo.nome}!|">Push A!</span></h2>
+            <div class="etiquetas justify-content-center">
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+                    <span th:text="${resumo.duracao()}">55 min</span>
+                </span>
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+                    <span th:text="${resumo.quando()}">Hoje, 19:42 – 20:37</span>
+                </span>
+            </div>
+        </section>
+
+        <div th:replace="~{fragments/treino :: metricas(${resumo}, 'Séries concluídas')}"></div>
+
+        <div>
+            <label class="form-label" for="notas">Notas (opcional)</label>
+            <textarea class="form-control campo-notas campo-notas-treino" id="notas" name="notas" rows="3"
+                      maxlength="2000" placeholder="Como foi o treino?"></textarea>
+        </div>
+
+        <div class="acoes-fixas">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Finalizar treino</button>
+        </div>
+    </form>
+
+    <th:block th:unless="${resumo.temSeries()}">
+        <section class="resumo-vazio">
+            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger">concluída.</span></h2>
+            <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para finalizar o treino.</p>
+            <div class="etiquetas justify-content-center">
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+                    <span th:text="${resumo.duracao()}">4 min</span>
+                </span>
+                <span class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+                    <span th:text="${resumo.quando()}">Hoje, 07:10 – 07:14</span>
+                </span>
+            </div>
+        </section>
+
+        <div class="acoes-fixas formulario-acoes">
+            <a th:href="@{/treinos/{id}(id=${resumo.id})}" class="btn btn-primary btn-lg w-100">Voltar ao treino</a>
+            <form method="post" class="m-0" th:action="@{/treinos/{id}/descartar(id=${resumo.id})}">
+                <button type="submit" class="btn btn-fantasma text-danger"
+                        onclick="return confirm('Descartar este treino? As séries registradas nele serão apagadas.')">Descartar treino</button>
+            </form>
+        </div>
+    </th:block>
+</main>
+</body>
+</html>
