@@ -18,6 +18,7 @@ import io.github.elistenorio.logbook.dto.ExercicioResponse;
 import io.github.elistenorio.logbook.dto.RotinaExercicioRequest;
 import io.github.elistenorio.logbook.dto.RotinaRequest;
 import io.github.elistenorio.logbook.dto.RotinaResponse;
+import io.github.elistenorio.logbook.dto.SeriesPorSemanaResponse;
 import io.github.elistenorio.logbook.entity.Exercicio;
 import io.github.elistenorio.logbook.entity.Rotina;
 import io.github.elistenorio.logbook.entity.RotinaExercicio;
@@ -43,6 +44,13 @@ public class RotinaService {
         return rotinaRepository.findAllByOrderByCriadoEmAscIdAsc().stream()
                 .map(rotina -> RotinaResponse.de(rotina, ultimos.get(rotina.getId())))
                 .toList();
+    }
+
+    public SeriesPorSemanaResponse seriesPorSemana() {
+        List<Rotina> principais = rotinaRepository.findAllByOrderByCriadoEmAscIdAsc().stream()
+                .filter(Rotina::isPrincipal)
+                .toList();
+        return SeriesPorSemanaResponse.de(principais);
     }
 
     public RotinaRequest formulario(Long id) {
