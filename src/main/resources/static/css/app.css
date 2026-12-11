@@ -1356,6 +1356,56 @@ textarea.campo-notas-treino {
     border-radius: var(--bs-border-radius-pill);
 }
 
+.historico {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-6);
+}
+
+.historico-mes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+}
+
+.item-treino {
+    padding-right: var(--lb-espaco-4);
+}
+
+.item-treino + .item-treino::before {
+    left: 72px;
+}
+
+.item-treino > .icone {
+    flex-shrink: 0;
+    color: var(--bs-secondary-color);
+}
+
+.selo-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--lb-controle-md);
+    height: var(--lb-controle-md);
+    flex-shrink: 0;
+    font-weight: 500;
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius);
+}
+
+.selo-data-dia {
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.selo-data-semana {
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    letter-spacing: 0.005em;
+    color: var(--bs-secondary-color);
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

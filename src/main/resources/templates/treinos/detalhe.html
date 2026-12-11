@@ -7,7 +7,7 @@
 <body>
 <main class="pagina pagina-detalhe treino-feito">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{/}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:href="@{/treinos}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <h1 class="h2 flex-grow-1 mb-0" th:text="${treino.nome}">Push A</h1>
