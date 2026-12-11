@@ -37,7 +37,10 @@
         <section th:each="exercicio, estado : ${treino.exercicios}" class="exercicio-treino"
                  th:id="|exercicio-${exercicio.id}|" th:aria-labelledby="|nome-${exercicio.id}|">
             <div class="exercicio-treino-topo">
-                <h2 class="h3 mb-0 flex-grow-1" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
+                <div class="exercicio-treino-info">
+                    <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
+                    <p th:if="${exercicio.meta}" class="exercicio-treino-meta" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
+                </div>
                 <details class="menu-acoes">
                     <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
                         <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
@@ -86,18 +89,20 @@
                           th:action="@{/series/{id}(id=${serie.id})}"
                           th:with="comErro=${erroSerieId != null and erroSerieId == serie.id}">
                         <span class="serie-numero" th:text="${serie.ordem}">1</span>
-                        <span class="serie-anterior">—</span>
+                        <span class="serie-anterior" th:text="${serie.anterior} ? ${serie.anterior.texto} : '—'">—</span>
                         <th:block th:unless="${exercicio.porDistancia()}">
                             <input type="number" name="peso" class="campo-serie serie-campo-largo" inputmode="decimal"
                                    min="0" max="999.99" step="0.01"
                                    th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
+                                   th:placeholder="${serie.anterior?.peso}"
                                    th:autofocus="${comErro}"
                                    th:aria-label="|Peso da série ${serie.ordem} em kg|">
                             <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
                                    min="0" max="999" step="1"
                                    th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
+                                   th:placeholder="${serie.anterior?.reps}"
                                    th:aria-label="|Repetições da série ${serie.ordem}|">
                         </th:block>
                         <th:block th:if="${exercicio.porDistancia()}">
@@ -105,12 +110,14 @@
                                    min="0" max="999.99" step="0.01"
                                    th:classappend="${comErro and camposComErro.contains('distanciaKm')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.distanciaKm} : ${serie.distanciaKm}"
+                                   th:placeholder="${serie.anterior?.distanciaKm}"
                                    th:autofocus="${comErro}"
                                    th:aria-label="|Distância da série ${serie.ordem} em km|">
                             <input type="number" name="duracaoMin" class="campo-serie serie-campo" inputmode="numeric"
                                    min="0" max="999" step="1"
                                    th:classappend="${comErro and camposComErro.contains('duracaoMin')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.duracaoMin} : ${serie.duracaoMin}"
+                                   th:placeholder="${serie.anterior?.duracaoMin}"
                                    th:aria-label="|Tempo da série ${serie.ordem} em minutos|">
                         </th:block>
                         <button type="submit" class="btn btn-icone serie-acao"

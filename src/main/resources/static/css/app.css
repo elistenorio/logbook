@@ -1039,6 +1039,22 @@ textarea.campo-notas {
     gap: var(--lb-espaco-1);
 }
 
+.exercicio-treino-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.exercicio-treino-meta {
+    margin: 2px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-secondary-color);
+}
+
+.serie-anterior {
+    overflow-wrap: anywhere;
+}
+
 .series {
     display: flex;
     flex-direction: column;
