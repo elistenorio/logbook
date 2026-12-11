@@ -75,7 +75,11 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
     }
 
     public String data() {
-        return semFeira(inicio.format(DIA));
+        return dataPorExtenso(inicio);
+    }
+
+    public static String dataPorExtenso(ZonedDateTime momento) {
+        return semFeira(momento.format(DIA));
     }
 
     public String horario() {
