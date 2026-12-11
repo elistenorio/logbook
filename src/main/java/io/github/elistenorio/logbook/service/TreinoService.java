@@ -1,0 +1,228 @@
+package io.github.elistenorio.logbook.service;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.Errors;
+import org.springframework.web.server.ResponseStatusException;
+
+import io.github.elistenorio.logbook.dto.SerieRequest;
+import io.github.elistenorio.logbook.dto.TreinoResponse;
+import io.github.elistenorio.logbook.entity.Exercicio;
+import io.github.elistenorio.logbook.entity.Rotina;
+import io.github.elistenorio.logbook.entity.RotinaExercicio;
+import io.github.elistenorio.logbook.entity.Serie;
+import io.github.elistenorio.logbook.entity.Treino;
+import io.github.elistenorio.logbook.entity.TreinoExercicio;
+import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
+import io.github.elistenorio.logbook.repository.ExercicioRepository;
+import io.github.elistenorio.logbook.repository.RotinaRepository;
+import io.github.elistenorio.logbook.repository.SerieRepository;
+import io.github.elistenorio.logbook.repository.TreinoRepository;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class TreinoService {
+
+    private static final String NOME_TREINO_LIVRE = "Treino livre";
+
+    private final TreinoRepository treinoRepository;
+    private final SerieRepository serieRepository;
+    private final RotinaRepository rotinaRepository;
+    private final ExercicioRepository exercicioRepository;
+
+    public record LocalDaSerie(Long treinoId, Long treinoExercicioId) {
+    }
+
+    @Transactional
+    public Long iniciar(Long rotinaId) {
+        return treinoRepository.findFirstByFinalizadoEmIsNullOrderByIniciadoEmDesc()
+                .map(Treino::getId)
+                .orElseGet(() -> treinoRepository.save(novoTreino(rotinaId)).getId());
+    }
+
+    public TreinoResponse detalhe(Long id) {
+        return TreinoResponse.de(buscar(id), Instant.now());
+    }
+
+    public Set<Long> idsDosExercicios(Long id) {
+        return buscar(id).getExercicios().stream()
+                .filter(item -> item.getExercicio() != null)
+                .map(item -> item.getExercicio().getId())
+                .collect(Collectors.toSet());
+    }
+
+    @Transactional
+    public void adicionarExercicio(Long id, Long exercicioId) {
+        Treino treino = buscar(id);
+        if (treino.getExercicios().stream()
+                .anyMatch(item -> item.getExercicio() != null && item.getExercicio().getId().equals(exercicioId))) {
+            return;
+        }
+        Exercicio exercicio = exercicioRepository.findById(exercicioId)
+                .orElseThrow(() -> naoEncontrado("Exercício não encontrado."));
+        TreinoExercicio item = novoItem(treino, exercicio);
+        novaSerie(item);
+        treino.getExercicios().add(item);
+    }
+
+    @Transactional
+    public void mover(Long id, Long treinoExercicioId, boolean paraCima) {
+        List<TreinoExercicio> itens = buscar(id).getExercicios();
+        int posicao = posicao(itens, treinoExercicioId);
+        int destino = paraCima ? posicao - 1 : posicao + 1;
+        if (posicao < 0 || destino < 0 || destino >= itens.size()) {
+            return;
+        }
+        TreinoExercicio atual = itens.get(posicao);
+        TreinoExercicio vizinho = itens.get(destino);
+        Integer ordem = atual.getOrdem();
+        atual.setOrdem(vizinho.getOrdem());
+        vizinho.setOrdem(ordem);
+    }
+
+    @Transactional
+    public void removerExercicio(Long id, Long treinoExercicioId) {
+        List<TreinoExercicio> itens = buscar(id).getExercicios();
+        if (itens.removeIf(item -> item.getId().equals(treinoExercicioId))) {
+            for (int i = 0; i < itens.size(); i++) {
+                itens.get(i).setOrdem(i + 1);
+            }
+        }
+    }
+
+    @Transactional
+    public void adicionarSerie(Long id, Long treinoExercicioId) {
+        TreinoExercicio item = buscar(id).getExercicios().stream()
+                .filter(exercicio -> exercicio.getId().equals(treinoExercicioId))
+                .findFirst()
+                .orElseThrow(() -> naoEncontrado("Exercício do treino não encontrado."));
+        novaSerie(item);
+    }
+
+    public LocalDaSerie local(Long serieId) {
+        return local(buscarSerie(serieId));
+    }
+
+    public void validarSerie(Long serieId, SerieRequest request, Errors erros) {
+        if (buscarSerie(serieId).getTreinoExercicio().getTipo() == TipoExercicio.DISTANCIA_TEMPO) {
+            if (request.getDistanciaKm() == null && request.getDuracaoMin() == null && !erros.hasErrors()) {
+                erros.rejectValue("duracaoMin", "vazia", "Informe a distância ou o tempo.");
+            }
+        } else if (request.getReps() == null && !erros.hasFieldErrors("reps")) {
+            erros.rejectValue("reps", "vazia", "Informe as repetições.");
+        }
+    }
+
+    @Transactional
+    public LocalDaSerie salvarSerie(Long serieId, SerieRequest request) {
+        Serie serie = buscarSerie(serieId);
+        if (serie.getTreinoExercicio().getTipo() == TipoExercicio.DISTANCIA_TEMPO) {
+            serie.setDistanciaM(request.getDistanciaKm() == null ? null
+                    : request.getDistanciaKm().multiply(BigDecimal.valueOf(1000)).setScale(0, RoundingMode.HALF_UP).intValueExact());
+            serie.setDuracaoSeg(request.getDuracaoMin() == null ? null : request.getDuracaoMin() * 60);
+        } else {
+            serie.setPeso(request.getPeso());
+            serie.setReps(request.getReps());
+        }
+        serie.setConcluida(true);
+        serie.setConcluidaEm(Instant.now());
+        return local(serie);
+    }
+
+    @Transactional
+    public LocalDaSerie removerSerie(Long serieId) {
+        Serie serie = buscarSerie(serieId);
+        LocalDaSerie local = local(serie);
+        List<Serie> series = serie.getTreinoExercicio().getSeries();
+        series.remove(serie);
+        for (int i = 0; i < series.size(); i++) {
+            series.get(i).setOrdem(i + 1);
+        }
+        return local;
+    }
+
+    @Transactional
+    public void descartar(Long id) {
+        treinoRepository.delete(buscar(id));
+    }
+
+    private Treino novoTreino(Long rotinaId) {
+        Treino treino = new Treino();
+        if (rotinaId == null) {
+            treino.setNome(NOME_TREINO_LIVRE);
+            return treino;
+        }
+        Rotina rotina = rotinaRepository.findComExerciciosById(rotinaId)
+                .orElseThrow(() -> naoEncontrado("Rotina não encontrada."));
+        treino.setRotina(rotina);
+        treino.setNome(rotina.getNome());
+        for (RotinaExercicio meta : rotina.getExercicios()) {
+            TreinoExercicio item = novoItem(treino, meta.getExercicio());
+            item.setRepsMin(meta.getRepsMin());
+            item.setRepsMax(meta.getRepsMax());
+            item.setDescansoSeg(meta.getDescansoSeg());
+            for (int i = 0; i < meta.getSeriesAlvo(); i++) {
+                novaSerie(item);
+            }
+            treino.getExercicios().add(item);
+        }
+        return treino;
+    }
+
+    private static TreinoExercicio novoItem(Treino treino, Exercicio exercicio) {
+        TreinoExercicio item = new TreinoExercicio();
+        item.setTreino(treino);
+        item.setExercicio(exercicio);
+        item.setNome(exercicio.getNome());
+        item.setTipo(exercicio.getTipo());
+        item.setOrdem(treino.getExercicios().size() + 1);
+        return item;
+    }
+
+    private static void novaSerie(TreinoExercicio item) {
+        Serie serie = new Serie();
+        serie.setTreinoExercicio(item);
+        serie.setOrdem(item.getSeries().size() + 1);
+        item.getSeries().add(serie);
+    }
+
+    private Treino buscar(Long id) {
+        return treinoRepository.findComExerciciosById(id)
+                .filter(treino -> treino.getFinalizadoEm() == null)
+                .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
+    }
+
+    private Serie buscarSerie(Long serieId) {
+        return serieRepository.findById(serieId)
+                .filter(serie -> serie.getTreinoExercicio().getTreino().getFinalizadoEm() == null)
+                .orElseThrow(() -> naoEncontrado("Série não encontrada."));
+    }
+
+    private static LocalDaSerie local(Serie serie) {
+        TreinoExercicio item = serie.getTreinoExercicio();
+        return new LocalDaSerie(item.getTreino().getId(), item.getId());
+    }
+
+    private static int posicao(List<TreinoExercicio> itens, Long treinoExercicioId) {
+        for (int i = 0; i < itens.size(); i++) {
+            if (itens.get(i).getId().equals(treinoExercicioId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static ResponseStatusException naoEncontrado(String mensagem) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, mensagem);
+    }
+}
