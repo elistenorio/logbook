@@ -25,15 +25,19 @@ public record HistoricoResponse(String mes, List<TreinoDoHistorico> treinos) {
             ResumoTreinoResponse resumo = ResumoTreinoResponse.de(treino, treino.getFinalizadoEm());
             porMes.computeIfAbsent(YearMonth.from(resumo.inicio()), mes -> new ArrayList<>()).add(TreinoDoHistorico.de(resumo));
         }
-        int anoAtual = LocalDate.now(ResumoTreinoResponse.FUSO).getYear();
         return porMes.entrySet().stream()
-                .map(entrada -> new HistoricoResponse(nomeDoMes(entrada.getKey(), anoAtual), List.copyOf(entrada.getValue())))
+                .map(entrada -> new HistoricoResponse(nomeDoMes(entrada.getKey()), List.copyOf(entrada.getValue())))
                 .toList();
     }
 
-    private static String nomeDoMes(YearMonth mes, int anoAtual) {
+    public static String nomeDoMes(YearMonth mes) {
+        int anoAtual = LocalDate.now(ResumoTreinoResponse.FUSO).getYear();
         String nome = mes.atDay(1).format(mes.getYear() == anoAtual ? MES : MES_E_ANO);
         return Character.toUpperCase(nome.charAt(0)) + nome.substring(1);
+    }
+
+    public static String diaDaSemana(LocalDate data) {
+        return data.format(DIA_DA_SEMANA).replace(".", "").toUpperCase(PORTUGUES);
     }
 
     public record TreinoDoHistorico(Long id, int dia, String diaDaSemana, String nome, String resumo) {
@@ -45,8 +49,7 @@ public record HistoricoResponse(String mes, List<TreinoDoHistorico> treinos) {
             if (resumo.volumeTotal().signum() > 0) {
                 partes.add(resumo.volume());
             }
-            String diaDaSemana = inicio.format(DIA_DA_SEMANA).replace(".", "").toUpperCase(PORTUGUES);
-            return new TreinoDoHistorico(resumo.id(), inicio.getDayOfMonth(), diaDaSemana, resumo.nome(), String.join(" · ", partes));
+            return new TreinoDoHistorico(resumo.id(), inicio.getDayOfMonth(), HistoricoResponse.diaDaSemana(inicio.toLocalDate()), resumo.nome(), String.join(" · ", partes));
         }
     }
 }

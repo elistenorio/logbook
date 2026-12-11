@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
+<head>
+    <title th:text="|${dataOriginal == null ? 'Registrar medidas' : 'Editar medidas'} · Logbook|">Registrar medidas · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-detalhe">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/corpo}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0" th:text="${dataOriginal == null} ? 'Registrar medidas' : 'Editar medidas'">Registrar medidas</h1>
+    </header>
+
+    <form class="formulario" th:object="${form}" method="post" novalidate
+          th:action="${dataOriginal == null} ? @{/corpo/medidas} : @{/corpo/dias/{data}(data=${dataOriginal})}">
+        <p th:if="${#fields.hasGlobalErrors()}" class="invalid-feedback d-block mb-0" role="alert"
+           th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Preencha pelo menos uma medida.</p>
+
+        <div>
+            <label class="form-label" for="data">Data</label>
+            <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
+                   th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
+            <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
+        </div>
+
+        <div class="campos-medidas">
+            <th:block th:each="tipo : ${principais}">
+                <div th:replace="~{this :: campo(${tipo})}"></div>
+            </th:block>
+        </div>
+
+        <details class="medidas-cm" th:open="${abrirCm}">
+            <summary class="chip chip-mais">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                Medidas em cm
+            </summary>
+            <fieldset>
+                <legend class="form-label">Medidas (cm)</legend>
+                <div class="campos-medidas">
+                    <th:block th:each="tipo : ${emCm}">
+                        <div th:replace="~{this :: campo(${tipo})}"></div>
+                    </th:block>
+                </div>
+            </fieldset>
+        </details>
+
+        <p th:if="${dataOriginal == null}" class="campo-ajuda mt-0">Se já houver registro nesse dia, ele é atualizado.</p>
+
+        <div class="formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>
+            <button th:if="${dataOriginal != null}" type="submit" form="excluir-dia"
+                    class="btn btn-fantasma text-danger"
+                    onclick="return confirm('Excluir todas as medidas deste dia?')">Excluir medidas do dia</button>
+        </div>
+    </form>
+
+    <form th:if="${dataOriginal != null}" id="excluir-dia" class="d-none" method="post"
+          th:action="@{/corpo/dias/{data}/excluir(data=${dataOriginal})}"></form>
+</main>
+
+<div th:fragment="campo(tipo)" class="campo-medida">
+    <label class="form-label" th:for="|valores${tipo}|" th:text="${tipo.rotulo}">Peso (kg)</label>
+    <input type="number" class="form-control" inputmode="decimal" step="any"
+           th:min="${tipo.minimo}" th:max="${tipo.maximo}"
+           th:field="*{valores[__${tipo}__]}" th:errorclass="is-invalid"
+           th:attr="aria-describedby=${#fields.hasErrors('valores[__${tipo}__]')} ? |valores${tipo}-erro|">
+    <div th:if="${#fields.hasErrors('valores[__${tipo}__]')}" class="invalid-feedback" th:id="|valores${tipo}-erro|"
+         th:errors="*{valores[__${tipo}__]}">Use de 20 a 400 kg.</div>
+</div>
+</body>
+</html>
