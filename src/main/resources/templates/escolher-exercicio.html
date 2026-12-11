@@ -6,10 +6,10 @@
 </head>
 <body>
 <main class="pagina pagina-detalhe pagina-com-acoes"
-      th:with="acao=|/rotinas/${rotinaId}/adicionar|,
-               volta=${#strings.isEmpty(q)} ? @{/rotinas/{id}/adicionar(id=${rotinaId})} : @{/rotinas/{id}/adicionar(id=${rotinaId}, q=${q})}">
+      th:with="acao=|${base}/adicionar|,
+               volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})}">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{/rotinas/{id}(id=${rotinaId})}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <h1 class="h2 flex-grow-1 mb-0">Adicionar exercício</h1>
@@ -22,14 +22,14 @@
     <th:block th:unless="${#lists.isEmpty(exercicios)}">
         <div class="lista-cartao">
             <div th:each="exercicio : ${exercicios}" th:id="|exercicio-${exercicio.id}|"
-                 class="item-exercicio" th:classappend="${naRotina.contains(exercicio.id)} ? 'adicionado'">
+                 class="item-exercicio" th:classappend="${jaAdicionados.contains(exercicio.id)} ? 'adicionado'">
                 <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
-                <span th:if="${naRotina.contains(exercicio.id)}" class="item-acao item-acao-adicionado">
+                <span th:if="${jaAdicionados.contains(exercicio.id)}" class="item-acao item-acao-adicionado">
                     <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
-                    <span class="visually-hidden">Já está na rotina</span>
+                    <span class="visually-hidden" th:text="${jaAdicionadoTexto}">Já está na rotina</span>
                 </span>
-                <form th:unless="${naRotina.contains(exercicio.id)}" method="post"
-                      th:action="@{/rotinas/{id}/exercicios(id=${rotinaId})}">
+                <form th:unless="${jaAdicionados.contains(exercicio.id)}" method="post"
+                      th:action="@{|${base}/exercicios|}">
                     <input type="hidden" name="exercicioId" th:value="${exercicio.id}">
                     <input th:unless="${#strings.isEmpty(q)}" type="hidden" name="q" th:value="${q}">
                     <input th:if="${grupo != null}" type="hidden" name="grupo" th:value="${grupo}">
@@ -53,7 +53,7 @@
     </th:block>
 
     <div class="acoes-fixas">
-        <a th:href="@{/rotinas/{id}(id=${rotinaId})}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <a th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
     </div>
 </main>
 </body>

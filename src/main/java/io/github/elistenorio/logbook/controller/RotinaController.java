@@ -61,13 +61,14 @@ public class RotinaController {
                             @RequestParam(required = false) GrupoMuscular grupo,
                             Model model) {
         String busca = q == null ? "" : q.strip();
-        model.addAttribute("rotinaId", id);
-        model.addAttribute("naRotina", rotinaService.idsDosExercicios(id));
+        model.addAttribute("base", "/rotinas/" + id);
+        model.addAttribute("jaAdicionados", rotinaService.idsDosExercicios(id));
+        model.addAttribute("jaAdicionadoTexto", "Já está na rotina");
         model.addAttribute("q", busca);
         model.addAttribute("grupo", grupo);
         model.addAttribute("grupos", exercicioService.gruposEmUso());
         model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
-        return "rotinas/adicionar";
+        return "escolher-exercicio";
     }
 
     @PostMapping("/rotinas/{id}/exercicios")

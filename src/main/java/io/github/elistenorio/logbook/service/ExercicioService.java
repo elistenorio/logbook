@@ -13,6 +13,7 @@ import io.github.elistenorio.logbook.dto.ExercicioResponse;
 import io.github.elistenorio.logbook.entity.Exercicio;
 import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
 import io.github.elistenorio.logbook.repository.ExercicioRepository;
+import io.github.elistenorio.logbook.repository.SerieRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class ExercicioService {
 
     private final ExercicioRepository exercicioRepository;
+    private final SerieRepository serieRepository;
 
     public List<ExercicioResponse> buscar(String texto, GrupoMuscular grupo) {
         String nome = texto == null ? "" : texto.strip();
@@ -48,6 +50,9 @@ public class ExercicioService {
                 && request.getGruposSecundarios().contains(request.getGrupoMuscular())) {
             erros.rejectValue("gruposSecundarios", "igualAoPrincipal", "O grupo principal não pode ser secundário também.");
         }
+        if (id != null && request.getTipo() != null && tipoTravado(id, request)) {
+            erros.rejectValue("tipo", "comSeries", "Este exercício já tem séries registradas, então o tipo não pode mudar.");
+        }
     }
 
     @Transactional
@@ -65,6 +70,13 @@ public class ExercicioService {
     @Transactional
     public void excluir(Long id) {
         exercicioRepository.delete(exercicioRepository.findById(id).orElseThrow(ExercicioService::naoEncontrado));
+    }
+
+    private boolean tipoTravado(Long id, ExercicioRequest request) {
+        return exercicioRepository.findById(id)
+                .filter(exercicio -> exercicio.getTipo() != request.getTipo())
+                .map(exercicio -> serieRepository.existsByTreinoExercicioExercicioIdAndConcluidaTrue(id))
+                .orElse(false);
     }
 
     private boolean nomeRepetido(String nome, Long id) {

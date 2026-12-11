@@ -970,6 +970,226 @@ textarea.campo-notas {
     color: var(--bs-primary);
 }
 
+.treino {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.treino-topo {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+    padding: var(--lb-espaco-4) var(--lb-espaco-4) var(--lb-espaco-3);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.treino-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+    min-width: 0;
+}
+
+.etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lb-espaco-2);
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 12px;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.etiqueta .icone {
+    width: 14px;
+    height: 14px;
+    color: var(--bs-secondary-color);
+}
+
+.etiqueta-series .icone {
+    color: var(--bs-primary);
+}
+
+.treino-conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-4);
+    padding: var(--lb-espaco-4) var(--lb-espaco-4) calc(40px + env(safe-area-inset-bottom));
+}
+
+.exercicio-treino {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+    padding: var(--lb-espaco-4) var(--lb-espaco-3) var(--lb-espaco-3);
+    scroll-margin-top: var(--lb-espaco-2);
+}
+
+.exercicio-treino-topo {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-1);
+}
+
+.series {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-1);
+}
+
+.serie-colunas,
+.serie {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+    padding: 0 var(--lb-espaco-2);
+}
+
+.serie-colunas {
+    margin-bottom: var(--lb-espaco-2);
+    color: var(--bs-tertiary-color);
+    text-align: center;
+}
+
+.serie {
+    flex-wrap: wrap;
+    margin: 0;
+    padding-top: var(--lb-espaco-1);
+    padding-bottom: var(--lb-espaco-1);
+    border-radius: var(--bs-border-radius);
+}
+
+.serie.concluida {
+    background-color: var(--lb-fundo-concluido);
+}
+
+.serie-numero {
+    width: 20px;
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: var(--bs-secondary-color);
+    text-align: center;
+}
+
+.serie-colunas .serie-numero {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.serie-anterior {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-secondary-color);
+    text-align: left;
+}
+
+.serie-colunas .serie-anterior {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+.serie-campo-largo {
+    width: 72px;
+    flex-shrink: 0;
+}
+
+.serie-campo {
+    width: 60px;
+    flex-shrink: 0;
+}
+
+.serie-acao {
+    width: var(--lb-controle-md);
+    flex-shrink: 0;
+}
+
+.campo-serie {
+    height: var(--lb-controle-md);
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--bs-body-color);
+    text-align: center;
+    background-color: var(--bs-tertiary-bg);
+    border: 1.5px solid transparent;
+    border-radius: var(--bs-border-radius);
+    appearance: textfield;
+}
+
+.campo-serie::placeholder {
+    color: var(--bs-tertiary-color);
+    opacity: 1;
+}
+
+.campo-serie::-webkit-outer-spin-button,
+.campo-serie::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.campo-serie:focus {
+    border-color: var(--bs-primary);
+    outline: 0;
+}
+
+.campo-serie.is-invalid {
+    border-color: var(--bs-danger);
+}
+
+.serie.concluida .campo-serie {
+    font-weight: 500;
+    background-color: transparent;
+}
+
+.serie.concluida .campo-serie:focus {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.serie-erros {
+    flex-basis: 100%;
+    margin-top: 0;
+    padding-left: 28px;
+}
+
+.treino-acoes {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+    padding-top: var(--lb-espaco-2);
+}
+
+.treino-acoes form {
+    margin: 0;
+}
+
+.menu-acoes-largo {
+    width: max-content;
+    min-width: 184px;
+}
+
+.menu-acoes-lista form {
+    margin: 0;
+}
+
+.menu-acoes-lista form .menu-acoes-item {
+    width: 100%;
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

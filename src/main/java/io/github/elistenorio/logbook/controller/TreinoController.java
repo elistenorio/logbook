@@ -1,0 +1,131 @@
+package io.github.elistenorio.logbook.controller;
+
+import java.util.Locale;
+import java.util.Optional;
+
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import io.github.elistenorio.logbook.dto.SerieRequest;
+import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
+import io.github.elistenorio.logbook.service.ExercicioService;
+import io.github.elistenorio.logbook.service.TreinoService;
+import io.github.elistenorio.logbook.service.TreinoService.LocalDaSerie;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@Controller
+@RequiredArgsConstructor
+public class TreinoController {
+
+    private final TreinoService treinoService;
+    private final ExercicioService exercicioService;
+    private final MessageSource mensagens;
+
+    @PostMapping("/treinos")
+    public String iniciar(@RequestParam(required = false) Long rotinaId) {
+        return "redirect:/treinos/" + treinoService.iniciar(rotinaId);
+    }
+
+    @GetMapping("/treinos/{id}")
+    public String treino(@PathVariable Long id, Model model) {
+        return pagina(model, id);
+    }
+
+    @GetMapping("/treinos/{id}/adicionar")
+    public String adicionar(@PathVariable Long id,
+                            @RequestParam(required = false) String q,
+                            @RequestParam(required = false) GrupoMuscular grupo,
+                            Model model) {
+        String busca = q == null ? "" : q.strip();
+        model.addAttribute("base", "/treinos/" + id);
+        model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
+        model.addAttribute("jaAdicionadoTexto", "Já está no treino");
+        model.addAttribute("q", busca);
+        model.addAttribute("grupo", grupo);
+        model.addAttribute("grupos", exercicioService.gruposEmUso());
+        model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
+        return "escolher-exercicio";
+    }
+
+    @PostMapping("/treinos/{id}/exercicios")
+    public String adicionarExercicio(@PathVariable Long id, @RequestParam Long exercicioId,
+                                     @RequestParam(required = false) String q,
+                                     @RequestParam(required = false) GrupoMuscular grupo) {
+        treinoService.adicionarExercicio(id, exercicioId);
+        String volta = UriComponentsBuilder.fromPath("/treinos/{id}/adicionar")
+                .queryParamIfPresent("q", Optional.ofNullable(q).filter(texto -> !texto.isBlank()))
+                .queryParamIfPresent("grupo", Optional.ofNullable(grupo))
+                .fragment("exercicio-" + exercicioId)
+                .encode()
+                .buildAndExpand(id)
+                .toUriString();
+        return "redirect:" + volta;
+    }
+
+    @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/mover")
+    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao) {
+        treinoService.mover(id, treinoExercicioId, "cima".equals(direcao));
+        return noExercicio(id, treinoExercicioId);
+    }
+
+    @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/remover")
+    public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+        treinoService.removerExercicio(id, treinoExercicioId);
+        return "redirect:/treinos/" + id;
+    }
+
+    @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/series")
+    public String adicionarSerie(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+        treinoService.adicionarSerie(id, treinoExercicioId);
+        return noExercicio(id, treinoExercicioId);
+    }
+
+    @PostMapping("/series/{id}")
+    public String salvarSerie(@PathVariable Long id,
+                              @Valid @ModelAttribute("serieEnviada") SerieRequest request, BindingResult resultado,
+                              Model model, Locale locale) {
+        treinoService.validarSerie(id, request, resultado);
+        if (resultado.hasErrors()) {
+            model.addAttribute("erroSerieId", id);
+            model.addAttribute("errosSerie", resultado.getAllErrors().stream()
+                    .map(erro -> mensagens.getMessage(erro, locale))
+                    .distinct()
+                    .toList());
+            model.addAttribute("camposComErro", resultado.getFieldErrors().stream().map(FieldError::getField).toList());
+            return pagina(model, treinoService.local(id).treinoId());
+        }
+        LocalDaSerie local = treinoService.salvarSerie(id, request);
+        return noExercicio(local.treinoId(), local.treinoExercicioId());
+    }
+
+    @PostMapping("/series/{id}/remover")
+    public String removerSerie(@PathVariable Long id) {
+        LocalDaSerie local = treinoService.removerSerie(id);
+        return noExercicio(local.treinoId(), local.treinoExercicioId());
+    }
+
+    @PostMapping("/treinos/{id}/descartar")
+    public String descartar(@PathVariable Long id) {
+        treinoService.descartar(id);
+        return "redirect:/";
+    }
+
+    private String pagina(Model model, Long id) {
+        model.addAttribute("treino", treinoService.detalhe(id));
+        return "treinos/andamento";
+    }
+
+    private static String noExercicio(Long treinoId, Long treinoExercicioId) {
+        return "redirect:/treinos/" + treinoId + "#exercicio-" + treinoExercicioId;
+    }
+}
