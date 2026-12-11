@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.elistenorio.logbook.dto.HistoricoResponse;
 import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
 import io.github.elistenorio.logbook.dto.TreinoResponse;
@@ -187,6 +188,10 @@ public class TreinoService {
     @Transactional
     public void descartar(Long id) {
         treinoRepository.delete(buscar(id));
+    }
+
+    public List<HistoricoResponse> historico() {
+        return HistoricoResponse.de(treinoRepository.findTop30ByFinalizadoEmIsNotNullOrderByIniciadoEmDesc());
     }
 
     public boolean finalizado(Long id) {

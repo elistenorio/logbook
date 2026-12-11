@@ -31,6 +31,12 @@ public class TreinoController {
     private final ExercicioService exercicioService;
     private final MessageSource mensagens;
 
+    @GetMapping("/treinos")
+    public String historico(Model model) {
+        model.addAttribute("meses", treinoService.historico());
+        return "treinos/historico";
+    }
+
     @PostMapping("/treinos")
     public String iniciar(@RequestParam(required = false) Long rotinaId) {
         return "redirect:/treinos/" + treinoService.iniciar(rotinaId);
@@ -63,7 +69,7 @@ public class TreinoController {
     @PostMapping("/treinos/{id}/excluir")
     public String excluir(@PathVariable Long id) {
         treinoService.excluir(id);
-        return "redirect:/";
+        return "redirect:/treinos";
     }
 
     @GetMapping("/treinos/{id}/adicionar")

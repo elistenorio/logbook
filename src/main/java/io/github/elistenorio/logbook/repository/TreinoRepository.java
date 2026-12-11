@@ -17,6 +17,9 @@ public interface TreinoRepository extends JpaRepository<Treino, Long> {
     @EntityGraph(attributePaths = "exercicios")
     Optional<Treino> findComExerciciosById(Long id);
 
+    @EntityGraph(attributePaths = "exercicios")
+    List<Treino> findTop30ByFinalizadoEmIsNotNullOrderByIniciadoEmDesc();
+
     @Query("""
             select t.rotina.id as rotinaId, max(t.finalizadoEm) as finalizadoEm
             from Treino t

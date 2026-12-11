@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'treinos')}">
+<head>
+    <title>Treinos · Logbook</title>
+</head>
+<body>
+<main class="pagina" th:classappend="${#lists.isEmpty(meses)} ? 'pagina-com-vazio'">
+    <header class="cabecalho-pagina">
+        <h1 class="texto-display flex-grow-1 mb-0">Treinos</h1>
+    </header>
+
+    <div th:unless="${#lists.isEmpty(meses)}" class="historico">
+        <section th:each="mes, estado : ${meses}" class="historico-mes" th:aria-labelledby="|mes-${estado.index}|">
+            <h2 class="texto-rotulo text-body-secondary mb-0" th:id="|mes-${estado.index}|" th:text="${mes.mes}">Dezembro</h2>
+            <div class="lista-cartao">
+                <a th:each="treino : ${mes.treinos}" th:href="@{/treinos/{id}(id=${treino.id})}" class="item-exercicio item-treino">
+                    <span class="selo-data">
+                        <span class="selo-data-dia" th:text="${treino.dia}">8</span>
+                        <span class="selo-data-semana" th:text="${treino.diaDaSemana}">TER</span>
+                    </span>
+                    <span class="item-exercicio-info">
+                        <span class="item-exercicio-nome" th:text="${treino.nome}">Push A</span>
+                        <span class="texto-legenda text-body-secondary" th:text="${treino.resumo}">55 min · 11 séries · 3.834 kg</span>
+                    </span>
+                    <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+                </a>
+            </div>
+        </section>
+    </div>
+
+    <div th:if="${#lists.isEmpty(meses)}" class="estado-vazio">
+        <span class="estado-vazio-circulo">
+            <svg th:replace="~{fragments/icone :: icone('activity')}"></svg>
+        </span>
+        <div class="estado-vazio-textos">
+            <p class="h3 mb-0">Nenhum treino ainda</p>
+            <p class="mb-0 text-body-secondary">Quando você finalizar um treino, ele aparece aqui, separado por mês.</p>
+        </div>
+    </div>
+</main>
+</body>
+</html>
