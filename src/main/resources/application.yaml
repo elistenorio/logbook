@@ -16,6 +16,8 @@ server:
   servlet:
     session:
       timeout: 12h
+  mime-mappings:
+    webmanifest: application/manifest+json
 
 logbook:
   usuario:
