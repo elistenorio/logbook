@@ -237,11 +237,22 @@
                th:placeholder="${serie.anterior?.duracaoMin}"
                th:aria-label="|Tempo da série ${serie.ordem} em minutos|">
     </th:block>
-    <button type="submit" class="btn btn-icone serie-acao"
-            th:classappend="${serie.concluida} ? 'btn-destaque' : 'btn-secondary'"
-            th:aria-label="${serie.concluida} ? |Salvar de novo a série ${serie.ordem}| : |Concluir a série ${serie.ordem}|">
+    <button th:unless="${serie.concluida}" type="submit" class="btn btn-icone btn-secondary serie-acao"
+            th:aria-label="|Concluir a série ${serie.ordem}|">
         <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
     </button>
+    <th:block th:if="${serie.concluida}">
+        <button type="submit" class="btn btn-icone btn-secondary serie-acao serie-salvar"
+                th:aria-label="|Salvar a correção da série ${serie.ordem}|">
+            <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+        </button>
+        <button type="submit" class="btn btn-icone btn-destaque serie-acao serie-desmarcar"
+                th:formaction="@{/series/{id}/desfazer(id=${serie.id})}"
+                th:hx-post="@{/series/{id}/desfazer(id=${serie.id})}" hx-disabled-elt="this"
+                th:aria-label="|Desmarcar a série ${serie.ordem}|">
+            <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+        </button>
+    </th:block>
     <div th:if="${comErro}" class="serie-erros invalid-feedback d-block" role="alert">
         <div th:each="erro : ${errosSerie}" th:text="${erro}">Informe as repetições.</div>
     </div>

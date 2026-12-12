@@ -24,6 +24,15 @@ document.addEventListener('click', (evento) => {
     }
 });
 
+document.addEventListener('input', (evento) => {
+    const form = evento.target.closest('form.serie.concluida');
+    if (!form) {
+        return;
+    }
+    const mudou = [...form.querySelectorAll('.campo-serie')].some((campo) => campo.value !== campo.defaultValue);
+    form.classList.toggle('editada', mudou);
+});
+
 let esperaDaBusca;
 document.addEventListener('input', (evento) => {
     const campo = evento.target;

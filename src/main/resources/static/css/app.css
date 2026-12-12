@@ -1214,6 +1214,11 @@ textarea.campo-notas {
     background-color: var(--bs-tertiary-bg);
 }
 
+.serie:not(.editada) .serie-salvar,
+.serie.editada .serie-desmarcar {
+    display: none;
+}
+
 .serie-erros {
     flex-basis: 100%;
     margin-top: 0;

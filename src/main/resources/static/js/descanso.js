@@ -21,15 +21,18 @@ document.addEventListener('htmx:beforeRequest', (evento) => {
 });
 
 document.addEventListener('htmx:load', (evento) => {
-    const form = evento.detail.elt;
-    const acao = form.matches('form.serie') ? form.getAttribute('action') : null;
-    if (!seriesSendoConcluidas.has(acao)) {
-        return;
+    const elemento = evento.detail.elt;
+    const acao = elemento.matches('form.serie') ? elemento.getAttribute('action') : null;
+    if (seriesSendoConcluidas.has(acao)) {
+        seriesSendoConcluidas.delete(acao);
+        const segundos = Number(elemento.closest('.exercicio-treino').dataset.descanso);
+        if (elemento.classList.contains('concluida') && segundos > 0) {
+            iniciarDescanso(segundos, acao);
+            return;
+        }
     }
-    seriesSendoConcluidas.delete(acao);
-    const segundos = Number(form.closest('.exercicio-treino').dataset.descanso);
-    if (form.classList.contains('concluida') && segundos > 0) {
-        iniciarDescanso(segundos);
+    if (descanso?.serie && !serieDoDescansoConcluida()) {
+        pularDescanso();
     }
 });
 
@@ -53,10 +56,15 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-function iniciarDescanso(segundos) {
-    descanso = { fim: Date.now() + segundos * 1000, total: segundos * 1000 };
+function iniciarDescanso(segundos, serie) {
+    descanso = { fim: Date.now() + segundos * 1000, total: segundos * 1000, serie };
     guardarDescanso();
     mostrarDescanso();
+}
+
+function serieDoDescansoConcluida() {
+    const form = document.querySelector(`form.serie[action="${descanso.serie}"]`);
+    return form !== null && form.classList.contains('concluida');
 }
 
 function mostrarDescanso() {
@@ -145,7 +153,7 @@ function retomarDescanso() {
         return;
     }
     if (guardado && guardado.treino === timerDescanso.dataset.treino && guardado.fim > Date.now()) {
-        descanso = { fim: guardado.fim, total: guardado.total };
+        descanso = { fim: guardado.fim, total: guardado.total, serie: guardado.serie };
         mostrarDescanso();
     }
 }
