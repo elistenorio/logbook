@@ -21,7 +21,7 @@ public class SecurityConfig {
                                                  @Value("${logbook.lembrar.chave}") String chaveLembrar) throws Exception {
         http
                 .authorizeHttpRequests(acesso -> acesso
-                        .requestMatchers("/login", "/css/**", "/img/**", "/error").permitAll()
+                        .requestMatchers("/login", "/css/**", "/img/**", "/error", "/actuator/health", "/manifest.webmanifest").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(login -> login
                         .loginPage("/login"))
