@@ -32,6 +32,12 @@ public class RotinaController {
         return "rotinas/lista";
     }
 
+    @GetMapping("/rotinas/series")
+    public String series(Model model) {
+        model.addAttribute("series", rotinaService.seriesPorSemana());
+        return "rotinas/series";
+    }
+
     @PostMapping("/rotinas")
     public String criar() {
         return "redirect:/rotinas/" + rotinaService.criar();

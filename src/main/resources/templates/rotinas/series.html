@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'rotinas')}">
+<head>
+    <title>Séries por semana · Logbook</title>
+</head>
+<body>
+<main class="pagina pagina-series">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/rotinas}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0">Séries por semana</h1>
+    </header>
+
+    <p class="text-body-secondary mb-0">Pelas rotinas principais.</p>
+
+    <div class="series-grupos">
+        <th:block th:each="grupo : ${series.grupos}">
+            <details th:unless="${grupo.zerado}" class="series-grupo">
+                <summary>
+                    <span class="series-grupo-linha">
+                        <span class="series-grupo-nome" th:text="${grupo.nome}">Costas</span>
+                        <span class="series-grupo-numero" th:text="${grupo.series}">10</span>
+                        <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+                    </span>
+                    <span class="series-barra">
+                        <span class="series-barra-preenchida" th:style="|width: ${grupo.largura}%|"></span>
+                    </span>
+                </summary>
+                <ul class="series-exercicios">
+                    <li th:each="item : ${grupo.exercicios}">
+                        <span class="series-exercicio-info">
+                            <span class="series-exercicio-nome" th:text="${item.nome}">Rosca direta (barra)</span>
+                            <span class="texto-legenda text-body-secondary"
+                                  th:text="${item.secundario} ? |${item.rotina} · secundário| : ${item.rotina}">Pull A</span>
+                        </span>
+                        <span class="series-exercicio-numero" th:text="${item.series}">3</span>
+                    </li>
+                </ul>
+            </details>
+            <div th:if="${grupo.zerado}" class="series-grupo series-grupo-zerado">
+                <span class="series-grupo-linha">
+                    <span class="series-grupo-nome" th:text="${grupo.nome}">Abdômen</span>
+                    <span class="series-grupo-numero">0</span>
+                    <span class="series-grupo-espaco"></span>
+                </span>
+                <span class="series-barra"></span>
+            </div>
+        </th:block>
+    </div>
+
+    <p class="texto-legenda text-body-secondary mb-0">Séries em músculo secundário contam pela metade.</p>
+</main>
+</body>
+</html>
