@@ -14,15 +14,18 @@ import io.github.elistenorio.logbook.entity.TreinoExercicio;
 import io.github.elistenorio.logbook.entity.enums.Equipamento;
 import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
 
-public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioDoTreino> exercicios) {
+public record TreinoResponse(Long id, String nome, long minutos, boolean emEdicao, String data,
+                             List<ExercicioDoTreino> exercicios) {
 
     public static TreinoResponse de(Treino treino, Instant agora, Map<Long, List<Serie>> anteriores,
                                     Map<Long, Sugestao> sugestoes) {
         long minutos = Math.max(0, Duration.between(treino.getIniciadoEm(), agora).toMinutes());
-        return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getExercicios().stream()
-                .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of()),
-                        sugestoes.get(item.getId())))
-                .toList());
+        String data = ResumoTreinoResponse.dataCurta(treino.getIniciadoEm().atZone(ResumoTreinoResponse.FUSO));
+        return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getFinalizadoEm() != null, data,
+                treino.getExercicios().stream()
+                        .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of()),
+                                sugestoes.get(item.getId())))
+                        .toList());
     }
 
     public long seriesConcluidas() {

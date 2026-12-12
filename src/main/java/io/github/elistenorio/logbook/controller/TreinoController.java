@@ -1,5 +1,6 @@
 package io.github.elistenorio.logbook.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.github.elistenorio.logbook.dto.FinalizarRequest;
+import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
 import io.github.elistenorio.logbook.dto.TreinoResponse;
 import io.github.elistenorio.logbook.dto.TreinoResponse.ExercicioDoTreino;
@@ -57,18 +60,28 @@ public class TreinoController {
         return pagina(model, id);
     }
 
-    @GetMapping("/treinos/{id}/finalizar")
-    public String resumo(@PathVariable Long id, Model model) {
-        if (treinoService.finalizado(id)) {
+    @GetMapping("/treinos/{id}/editar")
+    public String editar(@PathVariable Long id, Model model) {
+        if (!treinoService.finalizado(id)) {
             return "redirect:/treinos/" + id;
         }
-        model.addAttribute("resumo", treinoService.resumo(id));
-        return "treinos/finalizar";
+        return pagina(model, id);
+    }
+
+    @GetMapping("/treinos/{id}/finalizar")
+    public String resumo(@PathVariable Long id, Model model) {
+        model.addAttribute("form", treinoService.formulario(id));
+        return paginaResumo(model, id);
     }
 
     @PostMapping("/treinos/{id}/finalizar")
-    public String finalizar(@PathVariable Long id, @RequestParam(required = false) String notas) {
-        treinoService.finalizar(id, notas);
+    public String finalizar(@PathVariable Long id, @Valid @ModelAttribute("form") FinalizarRequest request,
+                            BindingResult resultado, Model model) {
+        treinoService.validarHorario(request, resultado);
+        if (resultado.hasErrors()) {
+            return paginaResumo(model, id);
+        }
+        treinoService.finalizar(id, request);
         return "redirect:/treinos/" + id;
     }
 
@@ -126,7 +139,7 @@ public class TreinoController {
     public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId,
                                    @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.removerExercicio(id, treinoExercicioId);
-        return htmx != null ? respostaLista(model, id) : "redirect:/treinos/" + id;
+        return htmx != null ? respostaLista(model, id) : "redirect:" + caminho(id);
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/series")
@@ -182,6 +195,17 @@ public class TreinoController {
         return "treinos/andamento";
     }
 
+    private String paginaResumo(Model model, Long id) {
+        model.addAttribute("resumo", treinoService.resumo(id));
+        model.addAttribute("emEdicao", treinoService.finalizado(id));
+        model.addAttribute("hoje", LocalDate.now(ResumoTreinoResponse.FUSO));
+        return "treinos/finalizar";
+    }
+
+    private String caminho(Long treinoId) {
+        return treinoService.finalizado(treinoId) ? "/treinos/" + treinoId + "/editar" : "/treinos/" + treinoId;
+    }
+
     private String respostaSerie(Model model, LocalDaSerie local, Long serieId) {
         ExercicioDoTreino exercicio = noModelo(model, local);
         model.addAttribute("serie", exercicio.series().stream()
@@ -194,6 +218,7 @@ public class TreinoController {
     private void escolha(Model model, Long id, String q, GrupoMuscular grupo) {
         String busca = q == null ? "" : q.strip();
         model.addAttribute("base", "/treinos/" + id);
+        model.addAttribute("saida", caminho(id));
         model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
         model.addAttribute("jaAdicionadoTexto", "Já está no treino");
         model.addAttribute("q", busca);
@@ -226,7 +251,7 @@ public class TreinoController {
         return exercicio;
     }
 
-    private static String noExercicio(Long treinoId, Long treinoExercicioId) {
-        return "redirect:/treinos/" + treinoId + "#exercicio-" + treinoExercicioId;
+    private String noExercicio(Long treinoId, Long treinoExercicioId) {
+        return "redirect:" + caminho(treinoId) + "#exercicio-" + treinoExercicioId;
     }
 }

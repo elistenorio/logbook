@@ -2,52 +2,67 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
 <head>
-    <title>Finalizar treino · Logbook</title>
+    <title th:text="${emEdicao} ? 'Concluir edição · Logbook' : 'Finalizar treino · Logbook'">Finalizar treino · Logbook</title>
 </head>
 <body>
 <main class="pagina pagina-detalhe pagina-com-acoes resumo-treino">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{/treinos/{id}(id=${resumo.id})}" class="btn btn-secondary btn-icone" aria-label="Voltar ao treino">
+        <a th:href="${emEdicao} ? @{/treinos/{id}/editar(id=${resumo.id})} : @{/treinos/{id}(id=${resumo.id})}"
+           class="btn btn-secondary btn-icone" th:aria-label="${emEdicao} ? 'Voltar à edição' : 'Voltar ao treino'">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
-        <h1 class="h2 flex-grow-1 mb-0">Finalizar treino</h1>
+        <h1 class="h2 flex-grow-1 mb-0" th:text="${emEdicao} ? 'Concluir edição' : 'Finalizar treino'">Finalizar treino</h1>
     </header>
 
-    <form th:if="${resumo.temSeries()}" method="post" class="resumo-conteudo"
+    <form th:if="${resumo.temSeries()}" method="post" class="resumo-conteudo" th:object="${form}" novalidate
           th:action="@{/treinos/{id}/finalizar(id=${resumo.id})}">
         <section class="resumo-destaque">
             <img th:src="@{/img/ilustracao-resumo.svg}" src="/img/ilustracao-resumo.svg" class="resumo-ilustracao"
                  width="188" height="151" alt="">
-            <h2 class="texto-display mb-0">Mandou bem<br>no <span class="text-primary" th:text="|${resumo.nome}!|">Push A!</span></h2>
-            <div class="etiquetas justify-content-center">
-                <span class="etiqueta">
-                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
-                    <span th:text="${resumo.duracao()}">55 min</span>
-                </span>
-                <span class="etiqueta">
-                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
-                    <span th:text="${resumo.quando()}">Hoje, 19:42 – 20:37</span>
-                </span>
-            </div>
+            <h2 th:unless="${emEdicao}" class="texto-display mb-0">Mandou bem<br>no <span class="text-primary" th:text="|${resumo.nome}!|">Push A!</span></h2>
+            <h2 th:if="${emEdicao}" class="texto-display mb-0">Revise o<br><span class="text-primary" th:text="${resumo.nome}">Push A</span></h2>
         </section>
+
+        <div class="campos-horario">
+            <div class="campo-data">
+                <label class="form-label" for="data">Data</label>
+                <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
+                       th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
+                <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
+            </div>
+            <div>
+                <label class="form-label" for="inicio">Início</label>
+                <input type="time" class="form-control" th:field="*{inicio}" th:errorclass="is-invalid"
+                       th:attr="aria-describedby=${#fields.hasErrors('inicio')} ? 'inicio-erro'">
+                <div th:if="${#fields.hasErrors('inicio')}" class="invalid-feedback" id="inicio-erro" th:errors="*{inicio}">Informe o início.</div>
+            </div>
+            <div>
+                <label class="form-label" for="fim">Fim</label>
+                <input type="time" class="form-control" th:field="*{fim}" th:errorclass="is-invalid"
+                       th:attr="aria-describedby=${#fields.hasErrors('fim')} ? 'fim-erro'">
+                <div th:if="${#fields.hasErrors('fim')}" class="invalid-feedback" id="fim-erro" th:errors="*{fim}">O fim não pode ser antes do início.</div>
+            </div>
+        </div>
 
         <div th:replace="~{fragments/treino :: metricas(${resumo}, 'Séries concluídas')}"></div>
 
         <div>
             <label class="form-label" for="notas">Notas (opcional)</label>
-            <textarea class="form-control campo-notas campo-notas-treino" id="notas" name="notas" rows="3"
+            <textarea class="form-control campo-notas campo-notas-treino" th:field="*{notas}" th:errorclass="is-invalid" rows="3"
                       maxlength="2000" placeholder="Como foi o treino?"></textarea>
+            <div th:if="${#fields.hasErrors('notas')}" class="invalid-feedback" th:errors="*{notas}">Use até 2.000 caracteres.</div>
         </div>
 
         <div class="acoes-fixas">
-            <button type="submit" class="btn btn-primary btn-lg w-100">Finalizar treino</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100"
+                    th:text="${emEdicao} ? 'Salvar alterações' : 'Finalizar treino'">Finalizar treino</button>
         </div>
     </form>
 
     <th:block th:unless="${resumo.temSeries()}">
         <section class="resumo-vazio">
             <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger">concluída.</span></h2>
-            <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para finalizar o treino.</p>
+            <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para <span th:text="${emEdicao} ? 'salvar' : 'finalizar'">finalizar</span> o treino.</p>
             <div class="etiquetas justify-content-center">
                 <span class="etiqueta">
                     <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
@@ -61,10 +76,15 @@
         </section>
 
         <div class="acoes-fixas formulario-acoes">
-            <a th:href="@{/treinos/{id}(id=${resumo.id})}" class="btn btn-primary btn-lg w-100">Voltar ao treino</a>
-            <form method="post" class="m-0" th:action="@{/treinos/{id}/descartar(id=${resumo.id})}">
+            <a th:href="${emEdicao} ? @{/treinos/{id}/editar(id=${resumo.id})} : @{/treinos/{id}(id=${resumo.id})}"
+               class="btn btn-primary btn-lg w-100" th:text="${emEdicao} ? 'Voltar à edição' : 'Voltar ao treino'">Voltar ao treino</a>
+            <form th:unless="${emEdicao}" method="post" class="m-0" th:action="@{/treinos/{id}/descartar(id=${resumo.id})}">
                 <button type="submit" class="btn btn-fantasma text-danger"
                         onclick="return confirm('Descartar este treino? As séries registradas nele serão apagadas.')">Descartar treino</button>
+            </form>
+            <form th:if="${emEdicao}" method="post" class="m-0" th:action="@{/treinos/{id}/excluir(id=${resumo.id})}">
+                <button type="submit" class="btn btn-fantasma text-danger"
+                        onclick="return confirm('Excluir este treino? Ele e as séries dele serão apagados.')">Excluir treino</button>
             </form>
         </div>
     </th:block>

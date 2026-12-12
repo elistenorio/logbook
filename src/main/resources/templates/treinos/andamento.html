@@ -10,14 +10,19 @@
         <div class="treino-info">
             <h1 class="h2 mb-0" th:text="${treino.nome}">Push A</h1>
             <div class="etiquetas">
-                <span class="etiqueta">
+                <span th:unless="${treino.emEdicao}" class="etiqueta">
                     <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
                     <span th:text="|${treino.minutos} min|">35 min</span>
+                </span>
+                <span th:if="${treino.emEdicao}" class="etiqueta">
+                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+                    <span th:text="${treino.data}">Terça, 8 de dezembro</span>
                 </span>
                 <span th:replace="~{this :: contador(false)}"></span>
             </div>
         </div>
-        <a th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary">Finalizar</a>
+        <a th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary"
+           th:text="${treino.emEdicao} ? 'Concluir edição' : 'Finalizar'">Finalizar</a>
     </header>
 
     <div class="treino-conteudo">
@@ -29,14 +34,14 @@
                 <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
                 Adicionar exercício
             </a>
-            <form method="post" th:action="@{/treinos/{id}/descartar(id=${treino.id})}">
+            <form th:unless="${treino.emEdicao}" method="post" th:action="@{/treinos/{id}/descartar(id=${treino.id})}">
                 <button type="submit" class="btn btn-fantasma text-danger"
                         onclick="return confirm('Descartar este treino? As séries registradas nele serão apagadas.')">Descartar treino</button>
             </form>
         </div>
     </div>
 
-    <div id="timer-descanso" class="timer-descanso" th:data-treino="${treino.id}" hidden>
+    <div th:unless="${treino.emEdicao}" id="timer-descanso" class="timer-descanso" th:data-treino="${treino.id}" hidden>
         <button type="button" class="timer-descanso-bolinha" data-abrir-timer
                 aria-label="Abrir o timer de descanso" aria-expanded="false" aria-controls="timer-descanso-painel">
             <svg class="timer-descanso-anel" viewBox="0 0 56 56" aria-hidden="true">
@@ -80,7 +85,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
     <script th:src="@{/js/treino.js}" defer></script>
-    <script th:src="@{/js/descanso.js}" defer></script>
+    <script th:unless="${treino.emEdicao}" th:src="@{/js/descanso.js}" defer></script>
 </main>
 
 <th:block th:fragment="resposta-lista">

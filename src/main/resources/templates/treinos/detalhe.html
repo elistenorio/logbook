@@ -11,6 +11,7 @@
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <h1 class="h2 flex-grow-1 mb-0" th:text="${treino.nome}">Push A</h1>
+        <a th:href="@{/treinos/{id}/editar(id=${treino.id})}" class="btn btn-secondary">Editar</a>
     </header>
 
     <div class="treino-feito-conteudo">
