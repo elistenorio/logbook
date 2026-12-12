@@ -1,5 +1,6 @@
 package io.github.elistenorio.logbook.controller;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -121,9 +122,10 @@ public class TreinoController {
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/series")
-    public String adicionarSerie(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+    public String adicionarSerie(@PathVariable Long id, @PathVariable Long treinoExercicioId,
+                                 @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.adicionarSerie(id, treinoExercicioId);
-        return noExercicio(id, treinoExercicioId);
+        return htmx != null ? respostaExercicio(model, new LocalDaSerie(id, treinoExercicioId)) : noExercicio(id, treinoExercicioId);
     }
 
     @PostMapping("/series/{id}")
@@ -148,9 +150,10 @@ public class TreinoController {
     }
 
     @PostMapping("/series/{id}/remover")
-    public String removerSerie(@PathVariable Long id) {
+    public String removerSerie(@PathVariable Long id, @RequestHeader(value = HTMX, required = false) String htmx,
+                               Model model) {
         LocalDaSerie local = treinoService.removerSerie(id);
-        return noExercicio(local.treinoId(), local.treinoExercicioId());
+        return htmx != null ? respostaExercicio(model, local) : noExercicio(local.treinoId(), local.treinoExercicioId());
     }
 
     @PostMapping("/treinos/{id}/descartar")
@@ -171,6 +174,14 @@ public class TreinoController {
                 .findFirst()
                 .orElseThrow());
         return "treinos/andamento :: resposta-serie";
+    }
+
+    private String respostaExercicio(Model model, LocalDaSerie local) {
+        ExercicioDoTreino exercicio = noModelo(model, local);
+        List<ExercicioDoTreino> exercicios = ((TreinoResponse) model.getAttribute("treino")).exercicios();
+        model.addAttribute("primeiro", exercicios.getFirst().equals(exercicio));
+        model.addAttribute("ultimo", exercicios.getLast().equals(exercicio));
+        return "treinos/andamento :: resposta-exercicio";
     }
 
     private ExercicioDoTreino noModelo(Model model, LocalDaSerie local) {

@@ -39,6 +39,11 @@
     <script th:src="@{/js/treino.js}" defer></script>
 </main>
 
+<th:block th:fragment="resposta-exercicio">
+    <section th:replace="~{this :: exercicio(${primeiro}, ${ultimo})}"></section>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
+
 <th:block th:fragment="resposta-serie">
     <form th:replace="~{this :: serie}"></form>
     <span th:replace="~{this :: contador(true)}"></span>
@@ -98,7 +103,9 @@
                     </button>
                 </form>
                 <form method="post"
-                      th:action="${#lists.isEmpty(exercicio.series)} ? @{/treinos/{id}(id=${treino.id})} : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}">
+                      th:action="${#lists.isEmpty(exercicio.series)} ? @{/treinos/{id}(id=${treino.id})} : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
+                      th:hx-post="${#lists.isEmpty(exercicio.series)} ? null : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
+                      hx-target="closest section" hx-swap="outerHTML" hx-disabled-elt="find button">
                     <button type="submit" class="menu-acoes-item menu-acoes-perigo" th:disabled="${#lists.isEmpty(exercicio.series)}">
                         <svg th:replace="~{fragments/icone :: icone('x')}"></svg>
                         Remover última série
@@ -128,7 +135,9 @@
         </th:block>
     </div>
 
-    <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}">
+    <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}"
+          th:hx-post="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}"
+          hx-target="closest section" hx-swap="outerHTML" hx-disabled-elt="find button">
         <button type="submit" class="btn btn-secondary w-100">
             <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
             Adicionar série
