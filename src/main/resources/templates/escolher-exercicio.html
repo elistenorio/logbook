@@ -15,7 +15,7 @@
                    volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})},
                    noPainel=${painel != null and painel}">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:unless="${noPainel}" th:href="@{${saida ?: base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <button th:if="${noPainel}" type="button" class="btn btn-secondary btn-icone" data-fechar-painel aria-label="Fechar">
@@ -64,7 +64,7 @@
     </div>
 
     <div class="acoes-fixas">
-        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <a th:unless="${noPainel}" th:href="@{${saida ?: base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
         <button th:if="${noPainel}" type="button" class="btn btn-primary btn-lg w-100" data-fechar-painel>Concluir</button>
     </div>
 </th:block>

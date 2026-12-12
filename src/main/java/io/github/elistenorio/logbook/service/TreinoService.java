@@ -3,6 +3,10 @@ package io.github.elistenorio.logbook.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.elistenorio.logbook.dto.FinalizarRequest;
 import io.github.elistenorio.logbook.dto.HistoricoResponse;
 import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
@@ -214,7 +219,7 @@ public class TreinoService {
 
     @Transactional
     public void descartar(Long id) {
-        treinoRepository.delete(buscar(id));
+        treinoRepository.delete(buscarEmAndamento(id));
     }
 
     public List<HistoricoResponse> historico() {
@@ -228,7 +233,32 @@ public class TreinoService {
     }
 
     public ResumoTreinoResponse resumo(Long id) {
-        return ResumoTreinoResponse.de(buscar(id), Instant.now());
+        Treino treino = buscar(id);
+        return ResumoTreinoResponse.de(treino, treino.getFinalizadoEm() != null ? treino.getFinalizadoEm() : Instant.now());
+    }
+
+    public FinalizarRequest formulario(Long id) {
+        Treino treino = buscar(id);
+        ZonedDateTime inicio = treino.getIniciadoEm().atZone(ResumoTreinoResponse.FUSO);
+        ZonedDateTime fim = (treino.getFinalizadoEm() != null ? treino.getFinalizadoEm() : Instant.now())
+                .atZone(ResumoTreinoResponse.FUSO);
+        FinalizarRequest formulario = new FinalizarRequest();
+        formulario.setData(inicio.toLocalDate());
+        formulario.setInicio(inicio.toLocalTime().truncatedTo(ChronoUnit.MINUTES));
+        formulario.setFim(fim.toLocalTime().truncatedTo(ChronoUnit.MINUTES));
+        formulario.setNotas(treino.getNotas());
+        return formulario;
+    }
+
+    public void validarHorario(FinalizarRequest request, Errors erros) {
+        if (erros.hasFieldErrors("data") || erros.hasFieldErrors("inicio") || erros.hasFieldErrors("fim")) {
+            return;
+        }
+        if (request.getFim().isBefore(request.getInicio())) {
+            erros.rejectValue("fim", "antesDoInicio", "O fim não pode ser antes do início.");
+        } else if (momento(request.getData(), request.getFim()).isAfter(Instant.now())) {
+            erros.rejectValue("fim", "noFuturo", "O fim não pode ser no futuro.");
+        }
     }
 
     public ResumoTreinoResponse feito(Long id) {
@@ -237,7 +267,7 @@ public class TreinoService {
     }
 
     @Transactional
-    public void finalizar(Long id, String notas) {
+    public void finalizar(Long id, FinalizarRequest request) {
         Treino treino = buscar(id);
         List<TreinoExercicio> itens = treino.getExercicios();
         for (TreinoExercicio item : itens) {
@@ -253,8 +283,14 @@ public class TreinoService {
         for (int i = 0; i < itens.size(); i++) {
             itens.get(i).setOrdem(i + 1);
         }
+        String notas = request.getNotas();
         treino.setNotas(notas == null || notas.isBlank() ? null : notas.strip());
-        treino.setFinalizadoEm(Instant.now());
+        treino.setIniciadoEm(momento(request.getData(), request.getInicio()));
+        treino.setFinalizadoEm(momento(request.getData(), request.getFim()));
+    }
+
+    private static Instant momento(LocalDate data, LocalTime hora) {
+        return ZonedDateTime.of(data, hora, ResumoTreinoResponse.FUSO).toInstant();
     }
 
     @Transactional
@@ -350,6 +386,11 @@ public class TreinoService {
 
     private Treino buscar(Long id) {
         return treinoRepository.findComExerciciosById(id)
+                .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
+    }
+
+    private Treino buscarEmAndamento(Long id) {
+        return treinoRepository.findComExerciciosById(id)
                 .filter(treino -> treino.getFinalizadoEm() == null)
                 .orElseThrow(() -> naoEncontrado("Treino não encontrado."));
     }
@@ -362,7 +403,6 @@ public class TreinoService {
 
     private Serie buscarSerie(Long serieId) {
         return serieRepository.findById(serieId)
-                .filter(serie -> serie.getTreinoExercicio().getTreino().getFinalizadoEm() == null)
                 .orElseThrow(() -> naoEncontrado("Série não encontrada."));
     }
 

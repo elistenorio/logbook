@@ -38,7 +38,7 @@ public class Treino {
     @Column(nullable = false, length = 100)
     private String nome;
 
-    @Column(name = "iniciado_em", nullable = false, updatable = false)
+    @Column(name = "iniciado_em", nullable = false)
     private Instant iniciadoEm = Instant.now();
 
     @Column(name = "finalizado_em")

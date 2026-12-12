@@ -27,6 +27,7 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", PORTUGUES);
     private static final DateTimeFormatter DIA_DA_SEMANA = DateTimeFormatter.ofPattern("EEEE", PORTUGUES);
+    private static final DateTimeFormatter DIA_CURTO = DateTimeFormatter.ofPattern("EEE, d 'de' MMM", PORTUGUES);
 
     public static ResumoTreinoResponse de(Treino treino, Instant fim) {
         BigDecimal volume = BigDecimal.ZERO;
@@ -80,6 +81,10 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
 
     public static String dataPorExtenso(ZonedDateTime momento) {
         return semFeira(momento.format(DIA));
+    }
+
+    public static String dataCurta(ZonedDateTime momento) {
+        return semFeira(momento.format(DIA_CURTO).replace(".", ""));
     }
 
     public String horario() {
