@@ -1609,6 +1609,126 @@ textarea.campo-notas-treino {
     gap: var(--lb-espaco-2);
 }
 
+.series-grupos {
+    overflow: hidden;
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
+}
+
+.series-grupo {
+    position: relative;
+}
+
+.series-grupo + .series-grupo::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--lb-espaco-4);
+    right: 0;
+    height: 1px;
+    background-color: var(--bs-border-color);
+}
+
+.series-grupo > summary,
+.series-grupo-zerado {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+    padding: var(--lb-espaco-3) var(--lb-espaco-4);
+    list-style: none;
+}
+
+.series-grupo > summary {
+    cursor: pointer;
+}
+
+.series-grupo > summary::-webkit-details-marker {
+    display: none;
+}
+
+.series-grupo > summary:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.series-grupo[open] > summary .icone {
+    transform: rotate(180deg);
+}
+
+.series-grupo-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+    font-weight: 500;
+}
+
+.series-grupo-nome {
+    flex: 1;
+    min-width: 0;
+}
+
+.series-grupo-numero {
+    font-variant-numeric: tabular-nums;
+}
+
+.series-grupo-linha .icone,
+.series-grupo-espaco {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.series-grupo-zerado .series-grupo-linha {
+    color: var(--bs-tertiary-color);
+}
+
+.series-barra {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    background-color: var(--bs-border-color);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.series-barra-preenchida {
+    display: block;
+    height: 100%;
+    background-color: var(--bs-primary);
+    border-radius: var(--bs-border-radius-pill);
+}
+
+.series-exercicios {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+    margin: 0 var(--lb-espaco-4) var(--lb-espaco-3);
+    padding: var(--lb-espaco-3);
+    list-style: none;
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius);
+}
+
+.series-exercicios li {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+}
+
+.series-exercicio-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.series-exercicio-nome,
+.series-exercicio-numero {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
 .com-navegacao {
     padding-bottom: calc(120px + env(safe-area-inset-bottom));
 }

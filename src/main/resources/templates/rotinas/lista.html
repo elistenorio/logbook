@@ -9,6 +9,10 @@
       th:with="principais=${rotinas.?[principal]}, outras=${rotinas.?[!principal]}">
     <header class="cabecalho-pagina">
         <h1 class="texto-display flex-grow-1 mb-0">Rotinas</h1>
+        <a th:unless="${#lists.isEmpty(principais)}" th:href="@{/rotinas/series}"
+           class="btn btn-secondary btn-icone" aria-label="Séries por semana">
+            <svg th:replace="~{fragments/icone :: icone('chart-no-axes-column')}"></svg>
+        </a>
         <form th:action="@{/rotinas}" method="post" class="m-0">
             <button type="submit" class="btn btn-secondary btn-icone" aria-label="Criar rotina">
                 <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
