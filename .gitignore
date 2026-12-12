@@ -44,3 +44,5 @@ Thumbs.db
 
 ### Documentação local (fora do repositório) ###
 docs/
+
+*.dump
