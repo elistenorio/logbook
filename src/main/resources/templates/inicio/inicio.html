@@ -58,6 +58,7 @@
 
         <footer class="inicio-conta">
             <span class="texto-legenda text-body-tertiary">Conectado como <span sec:authentication="name">admin</span></span>
+            <a th:href="@{/ajustes}" class="btn btn-fantasma">Ajustes</a>
             <form th:action="@{/logout}" method="post" class="m-0">
                 <button type="submit" class="btn btn-fantasma">Sair</button>
             </form>
