@@ -36,6 +36,43 @@
         </div>
     </div>
 
+    <div id="timer-descanso" class="timer-descanso" th:data-treino="${treino.id}" hidden>
+        <button type="button" class="timer-descanso-bolinha" data-abrir-timer
+                aria-label="Abrir o timer de descanso" aria-expanded="false" aria-controls="timer-descanso-painel">
+            <svg class="timer-descanso-anel" viewBox="0 0 56 56" aria-hidden="true">
+                <circle class="timer-descanso-trilha" cx="28" cy="28" r="25"/>
+                <circle class="timer-descanso-progresso" cx="28" cy="28" r="25" pathLength="100"/>
+            </svg>
+            <span class="timer-descanso-tempo numero">1:30</span>
+        </button>
+        <div id="timer-descanso-painel" class="timer-descanso-painel">
+            <div class="timer-descanso-relogio" role="timer" aria-label="Tempo de descanso">
+                <svg class="timer-descanso-anel" viewBox="0 0 76 76" aria-hidden="true">
+                    <circle class="timer-descanso-trilha" cx="38" cy="38" r="34"/>
+                    <circle class="timer-descanso-progresso" cx="38" cy="38" r="34" pathLength="100"/>
+                </svg>
+                <span class="timer-descanso-tempo numero">1:30</span>
+            </div>
+            <div class="timer-descanso-botoes">
+                <div class="timer-descanso-ajustes">
+                    <button type="button" class="btn btn-secondary" data-ajuste="-15"
+                            aria-label="Tirar 15 segundos do descanso">−15</button>
+                    <button type="button" class="btn btn-secondary" data-ajuste="15"
+                            aria-label="Somar 15 segundos ao descanso">+15</button>
+                </div>
+                <button type="button" class="btn btn-primary" data-pular>Pular</button>
+            </div>
+            <button type="button" class="btn btn-fantasma btn-icone" data-recolher-timer aria-label="Recolher o timer de descanso">
+                <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+            </button>
+        </div>
+        <div class="timer-descanso-fim">
+            <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+            Descanso acabou
+        </div>
+        <span class="visually-hidden" role="status" data-aviso-descanso></span>
+    </div>
+
     <dialog id="painel-adicionar" class="painel" aria-label="Adicionar exercício">
         <div id="painel-conteudo" class="pagina pagina-detalhe pagina-com-acoes"
              hx-boost="true" hx-target="#painel-conteudo" hx-swap="innerHTML" hx-push-url="false"></div>
@@ -43,6 +80,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
     <script th:src="@{/js/treino.js}" defer></script>
+    <script th:src="@{/js/descanso.js}" defer></script>
 </main>
 
 <th:block th:fragment="resposta-lista">
