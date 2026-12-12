@@ -95,14 +95,14 @@
                                    min="0" max="999.99" step="0.01"
                                    th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
-                                   th:placeholder="${serie.anterior?.peso}"
+                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso}"
                                    th:autofocus="${comErro}"
                                    th:aria-label="|Peso da série ${serie.ordem} em kg|">
                             <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
                                    min="0" max="999" step="1"
                                    th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
-                                   th:placeholder="${serie.anterior?.reps}"
+                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps}"
                                    th:aria-label="|Repetições da série ${serie.ordem}|">
                         </th:block>
                         <th:block th:if="${exercicio.porDistancia()}">

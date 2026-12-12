@@ -125,7 +125,7 @@ public class TreinoController {
     public String salvarSerie(@PathVariable Long id,
                               @Valid @ModelAttribute("serieEnviada") SerieRequest request, BindingResult resultado,
                               Model model, Locale locale) {
-        treinoService.completarComAnterior(id, request);
+        treinoService.completar(id, request);
         treinoService.validarSerie(id, request, resultado);
         if (resultado.hasErrors()) {
             model.addAttribute("erroSerieId", id);

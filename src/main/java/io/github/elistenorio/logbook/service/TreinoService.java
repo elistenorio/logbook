@@ -48,8 +48,12 @@ public class TreinoService {
     private final RotinaRepository rotinaRepository;
     private final ExercicioRepository exercicioRepository;
     private final TreinoExercicioRepository treinoExercicioRepository;
+    private final AjustesService ajustesService;
 
     public record LocalDaSerie(Long treinoId, Long treinoExercicioId) {
+    }
+
+    private record Progressao(BigDecimal peso, int reps) {
     }
 
     @Transactional
@@ -61,9 +65,16 @@ public class TreinoService {
 
     public TreinoResponse detalhe(Long id) {
         Treino treino = buscar(id);
+        Map<Equipamento, BigDecimal> incrementos = ajustesService.incrementos();
         Map<Long, List<Serie>> anteriores = new HashMap<>();
-        treino.getExercicios().forEach(item -> anteriores.put(item.getId(), anterior(item)));
-        return TreinoResponse.de(treino, Instant.now(), anteriores);
+        Map<Long, TreinoResponse.Sugestao> sugestoes = new HashMap<>();
+        treino.getExercicios().forEach(item -> {
+            List<Serie> anterior = anterior(item);
+            anteriores.put(item.getId(), anterior);
+            progressao(item, anterior, incrementos)
+                    .ifPresent(progressao -> sugestoes.put(item.getId(), TreinoResponse.Sugestao.de(progressao.peso(), progressao.reps())));
+        });
+        return TreinoResponse.de(treino, Instant.now(), anteriores, sugestoes);
     }
 
     public Set<Long> idsDosExercicios(Long id) {
@@ -128,9 +139,17 @@ public class TreinoService {
         return local(buscarSerie(serieId));
     }
 
-    public void completarComAnterior(Long serieId, SerieRequest request) {
+    public void completar(Long serieId, SerieRequest request) {
         Serie serie = buscarSerie(serieId);
         List<Serie> anterior = anterior(serie.getTreinoExercicio());
+        if (request.getPeso() == null && request.getReps() == null) {
+            Optional<Progressao> progressao = progressao(serie.getTreinoExercicio(), anterior, ajustesService.incrementos());
+            if (progressao.isPresent()) {
+                request.setPeso(progressao.get().peso());
+                request.setReps(progressao.get().reps());
+                return;
+            }
+        }
         if (serie.getOrdem() > anterior.size()) {
             return;
         }
@@ -233,6 +252,28 @@ public class TreinoService {
     @Transactional
     public void excluir(Long id) {
         treinoRepository.delete(buscarFinalizado(id));
+    }
+
+    private Optional<Progressao> progressao(TreinoExercicio item, List<Serie> anterior, Map<Equipamento, BigDecimal> incrementos) {
+        Exercicio exercicio = item.getExercicio();
+        if (exercicio == null || item.getTipo() == TipoExercicio.DISTANCIA_TEMPO || anterior.isEmpty()) {
+            return Optional.empty();
+        }
+        BigDecimal incremento = incrementos.get(exercicio.getEquipamento());
+        Integer topo = item.getRepsMax() != null ? item.getRepsMax() : item.getRepsMin();
+        Integer base = item.getRepsMin() != null ? item.getRepsMin() : item.getRepsMax();
+        if (incremento == null || topo == null) {
+            return Optional.empty();
+        }
+        boolean bateuAMeta = anterior.stream().allMatch(serie -> serie.getReps() != null && serie.getReps() >= topo);
+        Optional<BigDecimal> maiorPeso = anterior.stream()
+                .map(Serie::getPeso)
+                .filter(peso -> peso != null && peso.signum() > 0)
+                .max(BigDecimal::compareTo);
+        if (!bateuAMeta || maiorPeso.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Progressao(maiorPeso.get().add(incremento), base));
     }
 
     private List<Serie> anterior(TreinoExercicio item) {
