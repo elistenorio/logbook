@@ -40,6 +40,10 @@
                 <div class="exercicio-treino-info">
                     <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
                     <p th:if="${exercicio.meta}" class="exercicio-treino-meta" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
+                    <p th:if="${exercicio.sugestao}" class="exercicio-treino-sugestao">
+                        <svg th:replace="~{fragments/icone :: icone('trending-up')}"></svg>
+                        <span th:text="${exercicio.sugestao.texto}">Suba para 82,5 kg e volte a 8 reps</span>
+                    </p>
                 </div>
                 <details class="menu-acoes">
                     <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">

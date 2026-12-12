@@ -1051,6 +1051,22 @@ textarea.campo-notas {
     color: var(--bs-secondary-color);
 }
 
+.exercicio-treino-sugestao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-primary);
+}
+
+.exercicio-treino-sugestao .icone {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
 .serie-anterior {
     overflow-wrap: anywhere;
 }
