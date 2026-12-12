@@ -86,7 +86,8 @@
 </div>
 
 <section th:fragment="exercicio(primeiro, ultimo)" class="exercicio-treino"
-         th:id="|exercicio-${exercicio.id}|" th:aria-labelledby="|nome-${exercicio.id}|">
+         th:id="|exercicio-${exercicio.id}|" th:aria-labelledby="|nome-${exercicio.id}|"
+         th:data-descanso="${exercicio.descansoSeg}">
     <div class="exercicio-treino-topo">
         <div class="exercicio-treino-info">
             <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
