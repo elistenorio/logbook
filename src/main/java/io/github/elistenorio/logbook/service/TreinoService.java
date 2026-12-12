@@ -290,14 +290,16 @@ public class TreinoService {
             return List.of();
         }
         Rotina rotina = item.getTreino().getRotina();
+        Instant inicio = item.getTreino().getIniciadoEm();
         Optional<TreinoExercicio> anterior;
         if (rotina != null) {
             anterior = treinoExercicioRepository
-                    .findFirstByExercicioIdAndTreinoRotinaIdAndTreinoFinalizadoEmIsNotNullAndSeriesConcluidaTrueOrderByTreinoFinalizadoEmDesc(
-                            exercicio.getId(), rotina.getId());
+                    .findFirstByExercicioIdAndTreinoRotinaIdAndTreinoFinalizadoEmIsNotNullAndTreinoIniciadoEmBeforeAndSeriesConcluidaTrueOrderByTreinoIniciadoEmDesc(
+                            exercicio.getId(), rotina.getId(), inicio);
         } else if (PESO_LIVRE.contains(exercicio.getEquipamento())) {
             anterior = treinoExercicioRepository
-                    .findFirstByExercicioIdAndTreinoFinalizadoEmIsNotNullAndSeriesConcluidaTrueOrderByTreinoFinalizadoEmDesc(exercicio.getId());
+                    .findFirstByExercicioIdAndTreinoFinalizadoEmIsNotNullAndTreinoIniciadoEmBeforeAndSeriesConcluidaTrueOrderByTreinoIniciadoEmDesc(
+                            exercicio.getId(), inicio);
         } else {
             anterior = Optional.empty();
         }
