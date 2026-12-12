@@ -40,6 +40,10 @@
                 <div class="exercicio-treino-info">
                     <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
                     <p th:if="${exercicio.meta}" class="exercicio-treino-meta" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
+                    <p th:if="${exercicio.sugestao}" class="exercicio-treino-sugestao">
+                        <svg th:replace="~{fragments/icone :: icone('trending-up')}"></svg>
+                        <span th:text="${exercicio.sugestao.texto}">Suba para 82,5 kg e volte a 8 reps</span>
+                    </p>
                 </div>
                 <details class="menu-acoes">
                     <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
@@ -95,14 +99,14 @@
                                    min="0" max="999.99" step="0.01"
                                    th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
-                                   th:placeholder="${serie.anterior?.peso}"
+                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso}"
                                    th:autofocus="${comErro}"
                                    th:aria-label="|Peso da série ${serie.ordem} em kg|">
                             <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
                                    min="0" max="999" step="1"
                                    th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
                                    th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
-                                   th:placeholder="${serie.anterior?.reps}"
+                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps}"
                                    th:aria-label="|Repetições da série ${serie.ordem}|">
                         </th:block>
                         <th:block th:if="${exercicio.porDistancia()}">

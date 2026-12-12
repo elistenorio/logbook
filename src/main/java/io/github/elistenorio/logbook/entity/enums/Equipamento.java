@@ -10,7 +10,7 @@ public enum Equipamento {
     BARRA("Barra", true),
     HALTER("Halteres", true),
     MAQUINA("Máquina", true),
-    CABO("Cabo", true),
+    CABO("Polia", true),
     PESO_CORPORAL("Peso corporal", true),
     KETTLEBELL("Kettlebell", false),
     ELASTICO("Elástico", false),

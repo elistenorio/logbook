@@ -16,10 +16,12 @@ import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
 
 public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioDoTreino> exercicios) {
 
-    public static TreinoResponse de(Treino treino, Instant agora, Map<Long, List<Serie>> anteriores) {
+    public static TreinoResponse de(Treino treino, Instant agora, Map<Long, List<Serie>> anteriores,
+                                    Map<Long, Sugestao> sugestoes) {
         long minutos = Math.max(0, Duration.between(treino.getIniciadoEm(), agora).toMinutes());
         return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getExercicios().stream()
-                .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of())))
+                .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of()),
+                        sugestoes.get(item.getId())))
                 .toList());
     }
 
@@ -32,16 +34,17 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
     }
 
     public record ExercicioDoTreino(Long id, Long exercicioId, String nome, TipoExercicio tipo, String meta,
-                                    List<SerieDoTreino> series) {
+                                    Sugestao sugestao, List<SerieDoTreino> series) {
 
-        static ExercicioDoTreino de(TreinoExercicio item, List<Serie> anterior) {
+        static ExercicioDoTreino de(TreinoExercicio item, List<Serie> anterior, Sugestao sugestao) {
             Long exercicioId = item.getExercicio() == null ? null : item.getExercicio().getId();
             boolean pesoCorporal = item.getExercicio() != null && item.getExercicio().getEquipamento() == Equipamento.PESO_CORPORAL;
             List<SerieDoTreino> series = item.getSeries().stream()
                     .map(serie -> SerieDoTreino.de(serie, serie.getOrdem() <= anterior.size()
                             ? Anterior.de(anterior.get(serie.getOrdem() - 1), item.getTipo(), pesoCorporal) : null))
                     .toList();
-            return new ExercicioDoTreino(item.getId(), exercicioId, item.getNome(), item.getTipo(), meta(item), series);
+            return new ExercicioDoTreino(item.getId(), exercicioId, item.getNome(), item.getTipo(), meta(item),
+                    sugestao, series);
         }
 
         private static String meta(TreinoExercicio item) {
@@ -94,6 +97,14 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
                 texto = (pesoCorporal ? "+" : "") + peso + " × " + serie.getReps();
             }
             return new Anterior(texto, peso, serie.getReps(), distancia, minutos(serie.getDuracaoSeg()));
+        }
+    }
+
+    public record Sugestao(String texto, String peso, Integer reps) {
+
+        public static Sugestao de(BigDecimal peso, int reps) {
+            String texto = virgula(semZeros(peso));
+            return new Sugestao("Suba para " + texto + " kg e volte a " + reps + " reps", texto, reps);
         }
     }
 
