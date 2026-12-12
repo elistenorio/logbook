@@ -5,13 +5,21 @@
     <title>Adicionar exercício · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe pagina-com-acoes"
-      th:with="acao=|${base}/adicionar|,
-               volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})}">
+<main class="pagina pagina-detalhe pagina-com-acoes">
+    <th:block th:replace="~{this :: conteudo}"></th:block>
+</main>
+
+<th:block th:fragment="conteudo"
+          th:with="acao=|${base}/adicionar|,
+                   volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})},
+                   noPainel=${painel != null and painel}">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
+        <button th:if="${noPainel}" type="button" class="btn btn-secondary btn-icone" data-fechar-painel aria-label="Fechar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </button>
         <h1 class="h2 flex-grow-1 mb-0">Adicionar exercício</h1>
     </header>
 
@@ -42,7 +50,7 @@
         </div>
 
         <a th:unless="${#strings.isEmpty(q)}" th:href="@{/exercicios/novo(nome=${q}, volta=${volta})}"
-           class="btn btn-fantasma align-self-center">
+           class="btn btn-fantasma align-self-center" hx-boost="false">
             <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
             <span th:text="|Criar “${q}”|">Criar “supino”</span>
         </a>
@@ -53,8 +61,15 @@
     </th:block>
 
     <div class="acoes-fixas">
-        <a th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <button th:if="${noPainel}" type="button" class="btn btn-primary btn-lg w-100" data-fechar-painel>Concluir</button>
     </div>
-</main>
+</th:block>
+
+<th:block th:fragment="resposta-adicionar">
+    <th:block th:replace="~{this :: conteudo}"></th:block>
+    <div th:replace="~{treinos/andamento :: lista(true)}"></div>
+    <span th:replace="~{treinos/andamento :: contador(true)}"></span>
+</th:block>
 </body>
 </html>

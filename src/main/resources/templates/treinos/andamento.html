@@ -24,7 +24,8 @@
         <div th:replace="~{this :: lista(false)}"></div>
 
         <div class="treino-acoes">
-            <a th:href="@{/treinos/{id}/adicionar(id=${treino.id})}" class="btn btn-secondary btn-lg w-100">
+            <a th:href="@{/treinos/{id}/adicionar(id=${treino.id})}" class="btn btn-secondary btn-lg w-100"
+               th:hx-get="@{/treinos/{id}/adicionar(id=${treino.id})}" hx-target="#painel-conteudo" hx-swap="innerHTML">
                 <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
                 Adicionar exercício
             </a>
@@ -34,6 +35,11 @@
             </form>
         </div>
     </div>
+
+    <dialog id="painel-adicionar" class="painel" aria-label="Adicionar exercício">
+        <div id="painel-conteudo" class="pagina pagina-detalhe pagina-com-acoes"
+             hx-boost="true" hx-target="#painel-conteudo" hx-swap="innerHTML" hx-push-url="false"></div>
+    </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
     <script th:src="@{/js/treino.js}" defer></script>

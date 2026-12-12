@@ -82,23 +82,29 @@ public class TreinoController {
     public String adicionar(@PathVariable Long id,
                             @RequestParam(required = false) String q,
                             @RequestParam(required = false) GrupoMuscular grupo,
+                            @RequestHeader(value = HTMX, required = false) String htmx,
                             Model model) {
-        String busca = q == null ? "" : q.strip();
-        model.addAttribute("base", "/treinos/" + id);
-        model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
-        model.addAttribute("jaAdicionadoTexto", "Já está no treino");
-        model.addAttribute("q", busca);
-        model.addAttribute("grupo", grupo);
-        model.addAttribute("grupos", exercicioService.gruposEmUso());
-        model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
+        escolha(model, id, q, grupo);
+        if (htmx != null) {
+            model.addAttribute("painel", true);
+            return "escolher-exercicio :: conteudo";
+        }
         return "escolher-exercicio";
     }
 
     @PostMapping("/treinos/{id}/exercicios")
     public String adicionarExercicio(@PathVariable Long id, @RequestParam Long exercicioId,
                                      @RequestParam(required = false) String q,
-                                     @RequestParam(required = false) GrupoMuscular grupo) {
+                                     @RequestParam(required = false) GrupoMuscular grupo,
+                                     @RequestHeader(value = HTMX, required = false) String htmx,
+                                     Model model) {
         treinoService.adicionarExercicio(id, exercicioId);
+        if (htmx != null) {
+            escolha(model, id, q, grupo);
+            model.addAttribute("painel", true);
+            model.addAttribute("treino", treinoService.detalhe(id));
+            return "escolher-exercicio :: resposta-adicionar";
+        }
         String volta = UriComponentsBuilder.fromPath("/treinos/{id}/adicionar")
                 .queryParamIfPresent("q", Optional.ofNullable(q).filter(texto -> !texto.isBlank()))
                 .queryParamIfPresent("grupo", Optional.ofNullable(grupo))
@@ -176,6 +182,17 @@ public class TreinoController {
                 .findFirst()
                 .orElseThrow());
         return "treinos/andamento :: resposta-serie";
+    }
+
+    private void escolha(Model model, Long id, String q, GrupoMuscular grupo) {
+        String busca = q == null ? "" : q.strip();
+        model.addAttribute("base", "/treinos/" + id);
+        model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
+        model.addAttribute("jaAdicionadoTexto", "Já está no treino");
+        model.addAttribute("q", busca);
+        model.addAttribute("grupo", grupo);
+        model.addAttribute("grupos", exercicioService.gruposEmUso());
+        model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
     }
 
     private String respostaLista(Model model, Long treinoId) {

@@ -5,8 +5,8 @@
     <label class="campo-pilula">
         <svg th:replace="~{fragments/icone :: icone('search')}"></svg>
         <span class="visually-hidden">Buscar exercício</span>
-        <input type="search" name="q" th:value="${q}" placeholder="Buscar exercício"
-               autocomplete="off" enterkeyhint="search">
+        <input type="search" name="q" id="busca-exercicio" th:value="${q}" placeholder="Buscar exercício"
+               autocomplete="off" enterkeyhint="search" hx-preserve="true">
     </label>
     <input th:if="${grupo != null}" type="hidden" name="grupo" th:value="${grupo}">
 </form>
@@ -37,7 +37,7 @@
         <p class="mb-0 text-body-secondary">Confira o nome ou crie o exercício.</p>
     </div>
     <a th:unless="${#strings.isEmpty(q)}" th:href="${volta == null} ? @{/exercicios/novo(nome=${q})} : @{/exercicios/novo(nome=${q}, volta=${volta})}"
-       class="btn btn-secondary" th:text="|Criar “${q}”|">Criar “remada cavalinho”</a>
+       class="btn btn-secondary" hx-boost="false" th:text="|Criar “${q}”|">Criar “remada cavalinho”</a>
 </div>
 </body>
 </html>
