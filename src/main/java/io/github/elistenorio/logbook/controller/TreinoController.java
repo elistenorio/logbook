@@ -12,10 +12,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import io.github.elistenorio.logbook.dto.SerieRequest;
+import io.github.elistenorio.logbook.dto.TreinoResponse;
+import io.github.elistenorio.logbook.dto.TreinoResponse.ExercicioDoTreino;
 import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
 import io.github.elistenorio.logbook.service.ExercicioService;
 import io.github.elistenorio.logbook.service.TreinoService;
@@ -30,6 +33,8 @@ public class TreinoController {
     private final TreinoService treinoService;
     private final ExercicioService exercicioService;
     private final MessageSource mensagens;
+
+    private static final String HTMX = "HX-Request";
 
     @GetMapping("/treinos")
     public String historico(Model model) {
@@ -124,6 +129,7 @@ public class TreinoController {
     @PostMapping("/series/{id}")
     public String salvarSerie(@PathVariable Long id,
                               @Valid @ModelAttribute("serieEnviada") SerieRequest request, BindingResult resultado,
+                              @RequestHeader(value = HTMX, required = false) String htmx,
                               Model model, Locale locale) {
         treinoService.completar(id, request);
         treinoService.validarSerie(id, request, resultado);
@@ -134,10 +140,11 @@ public class TreinoController {
                     .distinct()
                     .toList());
             model.addAttribute("camposComErro", resultado.getFieldErrors().stream().map(FieldError::getField).toList());
-            return pagina(model, treinoService.local(id).treinoId());
+            LocalDaSerie local = treinoService.local(id);
+            return htmx != null ? respostaSerie(model, local, id) : pagina(model, local.treinoId());
         }
         LocalDaSerie local = treinoService.salvarSerie(id, request);
-        return noExercicio(local.treinoId(), local.treinoExercicioId());
+        return htmx != null ? respostaSerie(model, local, id) : noExercicio(local.treinoId(), local.treinoExercicioId());
     }
 
     @PostMapping("/series/{id}/remover")
@@ -155,6 +162,26 @@ public class TreinoController {
     private String pagina(Model model, Long id) {
         model.addAttribute("treino", treinoService.detalhe(id));
         return "treinos/andamento";
+    }
+
+    private String respostaSerie(Model model, LocalDaSerie local, Long serieId) {
+        ExercicioDoTreino exercicio = noModelo(model, local);
+        model.addAttribute("serie", exercicio.series().stream()
+                .filter(serie -> serie.id().equals(serieId))
+                .findFirst()
+                .orElseThrow());
+        return "treinos/andamento :: resposta-serie";
+    }
+
+    private ExercicioDoTreino noModelo(Model model, LocalDaSerie local) {
+        TreinoResponse treino = treinoService.detalhe(local.treinoId());
+        model.addAttribute("treino", treino);
+        ExercicioDoTreino exercicio = treino.exercicios().stream()
+                .filter(item -> item.id().equals(local.treinoExercicioId()))
+                .findFirst()
+                .orElseThrow();
+        model.addAttribute("exercicio", exercicio);
+        return exercicio;
     }
 
     private static String noExercicio(Long treinoId, Long treinoExercicioId) {

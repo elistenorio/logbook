@@ -36,7 +36,13 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
+    <script th:src="@{/js/treino.js}" defer></script>
 </main>
+
+<th:block th:fragment="resposta-serie">
+    <form th:replace="~{this :: serie}"></form>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
 
 <span th:fragment="contador(oob)" id="contador-series" class="contador-series"
       th:attr="hx-swap-oob=${oob} ? 'true'">
@@ -131,7 +137,8 @@
 </section>
 
 <form th:fragment="serie" method="post" class="serie" th:classappend="${serie.concluida} ? 'concluida'"
-      th:action="@{/series/{id}(id=${serie.id})}"
+      th:action="@{/series/{id}(id=${serie.id})}" th:hx-post="@{/series/{id}(id=${serie.id})}"
+      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button"
       th:with="comErro=${erroSerieId != null and erroSerieId == serie.id}">
     <span class="serie-numero" th:text="${serie.ordem}">1</span>
     <span class="serie-anterior" th:text="${serie.anterior} ? ${serie.anterior.texto} : '—'">—</span>
