@@ -14,138 +14,18 @@
                     <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
                     <span th:text="|${treino.minutos} min|">35 min</span>
                 </span>
-                <span th:if="${treino.totalDeSeries() > 0}" class="etiqueta etiqueta-series">
-                    <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
-                    <span th:text="|${treino.seriesConcluidas()} de ${treino.totalDeSeries()} ${treino.totalDeSeries() == 1 ? 'série' : 'séries'}|">1 de 6 séries</span>
-                </span>
+                <span th:replace="~{this :: contador(false)}"></span>
             </div>
         </div>
         <a th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary">Finalizar</a>
     </header>
 
     <div class="treino-conteudo">
-        <div th:if="${#lists.isEmpty(treino.exercicios)}" class="estado-vazio">
-            <span class="estado-vazio-circulo">
-                <svg th:replace="~{fragments/icone :: icone('list')}"></svg>
-            </span>
-            <div class="estado-vazio-textos">
-                <p class="h3 mb-0">Nenhum exercício ainda</p>
-                <p class="mb-0 text-body-secondary">Toque em Adicionar exercício para escolher o primeiro.</p>
-            </div>
-        </div>
-
-        <section th:each="exercicio, estado : ${treino.exercicios}" class="exercicio-treino"
-                 th:id="|exercicio-${exercicio.id}|" th:aria-labelledby="|nome-${exercicio.id}|">
-            <div class="exercicio-treino-topo">
-                <div class="exercicio-treino-info">
-                    <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
-                    <p th:if="${exercicio.meta}" class="exercicio-treino-meta" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
-                    <p th:if="${exercicio.sugestao}" class="exercicio-treino-sugestao">
-                        <svg th:replace="~{fragments/icone :: icone('trending-up')}"></svg>
-                        <span th:text="${exercicio.sugestao.texto}">Suba para 82,5 kg e volte a 8 reps</span>
-                    </p>
-                </div>
-                <details class="menu-acoes">
-                    <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
-                        <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
-                    </summary>
-                    <div class="menu-acoes-lista menu-acoes-largo">
-                        <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}">
-                            <button type="submit" class="menu-acoes-item" th:disabled="${estado.first}">
-                                <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
-                                Subir
-                            </button>
-                        </form>
-                        <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}">
-                            <button type="submit" class="menu-acoes-item" th:disabled="${estado.last}">
-                                <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
-                                Descer
-                            </button>
-                        </form>
-                        <form method="post"
-                              th:action="${#lists.isEmpty(exercicio.series)} ? @{/treinos/{id}(id=${treino.id})} : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}">
-                            <button type="submit" class="menu-acoes-item menu-acoes-perigo" th:disabled="${#lists.isEmpty(exercicio.series)}">
-                                <svg th:replace="~{fragments/icone :: icone('x')}"></svg>
-                                Remover última série
-                            </button>
-                        </form>
-                        <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}">
-                            <button type="submit" class="menu-acoes-item menu-acoes-perigo">
-                                <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
-                                Remover exercício
-                            </button>
-                        </form>
-                    </div>
-                </details>
-            </div>
-
-            <div th:unless="${#lists.isEmpty(exercicio.series)}" class="series">
-                <div class="serie-colunas texto-micro" aria-hidden="true">
-                    <span class="serie-numero">#</span>
-                    <span class="serie-anterior">Anterior</span>
-                    <span class="serie-campo-largo" th:text="${exercicio.porDistancia()} ? 'km' : 'kg'">kg</span>
-                    <span class="serie-campo" th:text="${exercicio.porDistancia()} ? 'min' : 'reps'">reps</span>
-                    <span class="serie-acao"></span>
-                </div>
-
-                <th:block th:each="serie : ${exercicio.series}">
-                    <form method="post" class="serie" th:classappend="${serie.concluida} ? 'concluida'"
-                          th:action="@{/series/{id}(id=${serie.id})}"
-                          th:with="comErro=${erroSerieId != null and erroSerieId == serie.id}">
-                        <span class="serie-numero" th:text="${serie.ordem}">1</span>
-                        <span class="serie-anterior" th:text="${serie.anterior} ? ${serie.anterior.texto} : '—'">—</span>
-                        <th:block th:unless="${exercicio.porDistancia()}">
-                            <input type="number" name="peso" class="campo-serie serie-campo-largo" inputmode="decimal"
-                                   min="0" max="999.99" step="0.01"
-                                   th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
-                                   th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
-                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso}"
-                                   th:autofocus="${comErro}"
-                                   th:aria-label="|Peso da série ${serie.ordem} em kg|">
-                            <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
-                                   min="0" max="999" step="1"
-                                   th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
-                                   th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
-                                   th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps}"
-                                   th:aria-label="|Repetições da série ${serie.ordem}|">
-                        </th:block>
-                        <th:block th:if="${exercicio.porDistancia()}">
-                            <input type="number" name="distanciaKm" class="campo-serie serie-campo-largo" inputmode="decimal"
-                                   min="0" max="999.99" step="0.01"
-                                   th:classappend="${comErro and camposComErro.contains('distanciaKm')} ? 'is-invalid'"
-                                   th:value="${comErro} ? ${serieEnviada.distanciaKm} : ${serie.distanciaKm}"
-                                   th:placeholder="${serie.anterior?.distanciaKm}"
-                                   th:autofocus="${comErro}"
-                                   th:aria-label="|Distância da série ${serie.ordem} em km|">
-                            <input type="number" name="duracaoMin" class="campo-serie serie-campo" inputmode="numeric"
-                                   min="0" max="999" step="1"
-                                   th:classappend="${comErro and camposComErro.contains('duracaoMin')} ? 'is-invalid'"
-                                   th:value="${comErro} ? ${serieEnviada.duracaoMin} : ${serie.duracaoMin}"
-                                   th:placeholder="${serie.anterior?.duracaoMin}"
-                                   th:aria-label="|Tempo da série ${serie.ordem} em minutos|">
-                        </th:block>
-                        <button type="submit" class="btn btn-icone serie-acao"
-                                th:classappend="${serie.concluida} ? 'btn-destaque' : 'btn-secondary'"
-                                th:aria-label="${serie.concluida} ? |Salvar de novo a série ${serie.ordem}| : |Concluir a série ${serie.ordem}|">
-                            <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
-                        </button>
-                        <div th:if="${comErro}" class="serie-erros invalid-feedback d-block" role="alert">
-                            <div th:each="erro : ${errosSerie}" th:text="${erro}">Informe as repetições.</div>
-                        </div>
-                    </form>
-                </th:block>
-            </div>
-
-            <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}">
-                <button type="submit" class="btn btn-secondary w-100">
-                    <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
-                    Adicionar série
-                </button>
-            </form>
-        </section>
+        <div th:replace="~{this :: lista(false)}"></div>
 
         <div class="treino-acoes">
-            <a th:href="@{/treinos/{id}/adicionar(id=${treino.id})}" class="btn btn-secondary btn-lg w-100">
+            <a th:href="@{/treinos/{id}/adicionar(id=${treino.id})}" class="btn btn-secondary btn-lg w-100"
+               th:hx-get="@{/treinos/{id}/adicionar(id=${treino.id})}" hx-target="#painel-conteudo" hx-swap="innerHTML">
                 <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
                 Adicionar exercício
             </a>
@@ -155,6 +35,177 @@
             </form>
         </div>
     </div>
+
+    <dialog id="painel-adicionar" class="painel" aria-label="Adicionar exercício">
+        <div id="painel-conteudo" class="pagina pagina-detalhe pagina-com-acoes"
+             hx-boost="true" hx-target="#painel-conteudo" hx-swap="innerHTML" hx-push-url="false"></div>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
+    <script th:src="@{/js/treino.js}" defer></script>
 </main>
+
+<th:block th:fragment="resposta-lista">
+    <div th:replace="~{this :: lista(false)}"></div>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
+
+<th:block th:fragment="resposta-exercicio">
+    <section th:replace="~{this :: exercicio(${primeiro}, ${ultimo})}"></section>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
+
+<th:block th:fragment="resposta-serie">
+    <form th:replace="~{this :: serie}"></form>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
+
+<span th:fragment="contador(oob)" id="contador-series" class="contador-series"
+      th:attr="hx-swap-oob=${oob} ? 'true'">
+    <span th:if="${treino.totalDeSeries() > 0}" class="etiqueta etiqueta-series">
+        <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+        <span th:text="|${treino.seriesConcluidas()} de ${treino.totalDeSeries()} ${treino.totalDeSeries() == 1 ? 'série' : 'séries'}|">1 de 6 séries</span>
+    </span>
+</span>
+
+<div th:fragment="lista(oob)" id="lista-exercicios" class="lista-exercicios-treino"
+     th:attr="hx-swap-oob=${oob} ? 'true'">
+    <div th:if="${#lists.isEmpty(treino.exercicios)}" class="estado-vazio">
+        <span class="estado-vazio-circulo">
+            <svg th:replace="~{fragments/icone :: icone('list')}"></svg>
+        </span>
+        <div class="estado-vazio-textos">
+            <p class="h3 mb-0">Nenhum exercício ainda</p>
+            <p class="mb-0 text-body-secondary">Toque em Adicionar exercício para escolher o primeiro.</p>
+        </div>
+    </div>
+
+    <th:block th:each="exercicio, estado : ${treino.exercicios}">
+        <section th:replace="~{this :: exercicio(${estado.first}, ${estado.last})}"></section>
+    </th:block>
+</div>
+
+<section th:fragment="exercicio(primeiro, ultimo)" class="exercicio-treino"
+         th:id="|exercicio-${exercicio.id}|" th:aria-labelledby="|nome-${exercicio.id}|">
+    <div class="exercicio-treino-topo">
+        <div class="exercicio-treino-info">
+            <h2 class="h3 mb-0" th:id="|nome-${exercicio.id}|" th:text="${exercicio.nome}">Supino reto com barra</h2>
+            <p th:if="${exercicio.meta}" class="exercicio-treino-meta" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
+            <p th:if="${exercicio.sugestao}" class="exercicio-treino-sugestao">
+                <svg th:replace="~{fragments/icone :: icone('trending-up')}"></svg>
+                <span th:text="${exercicio.sugestao.texto}">Suba para 82,5 kg e volte a 8 reps</span>
+            </p>
+        </div>
+        <details class="menu-acoes">
+            <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
+                <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
+            </summary>
+            <div class="menu-acoes-lista menu-acoes-largo">
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
+                    <button type="submit" class="menu-acoes-item" th:disabled="${primeiro}">
+                        <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
+                        Subir
+                    </button>
+                </form>
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
+                    <button type="submit" class="menu-acoes-item" th:disabled="${ultimo}">
+                        <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
+                        Descer
+                    </button>
+                </form>
+                <form method="post"
+                      th:action="${#lists.isEmpty(exercicio.series)} ? @{/treinos/{id}(id=${treino.id})} : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
+                      th:hx-post="${#lists.isEmpty(exercicio.series)} ? null : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
+                      hx-target="closest section" hx-swap="outerHTML" hx-disabled-elt="find button">
+                    <button type="submit" class="menu-acoes-item menu-acoes-perigo" th:disabled="${#lists.isEmpty(exercicio.series)}">
+                        <svg th:replace="~{fragments/icone :: icone('x')}"></svg>
+                        Remover última série
+                    </button>
+                </form>
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
+                    <button type="submit" class="menu-acoes-item menu-acoes-perigo">
+                        <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
+                        Remover exercício
+                    </button>
+                </form>
+            </div>
+        </details>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(exercicio.series)}" class="series">
+        <div class="serie-colunas texto-micro" aria-hidden="true">
+            <span class="serie-numero">#</span>
+            <span class="serie-anterior">Anterior</span>
+            <span class="serie-campo-largo" th:text="${exercicio.porDistancia()} ? 'km' : 'kg'">kg</span>
+            <span class="serie-campo" th:text="${exercicio.porDistancia()} ? 'min' : 'reps'">reps</span>
+            <span class="serie-acao"></span>
+        </div>
+
+        <th:block th:each="serie : ${exercicio.series}">
+            <form th:replace="~{this :: serie}"></form>
+        </th:block>
+    </div>
+
+    <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}"
+          th:hx-post="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}"
+          hx-target="closest section" hx-swap="outerHTML" hx-disabled-elt="find button">
+        <button type="submit" class="btn btn-secondary w-100">
+            <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+            Adicionar série
+        </button>
+    </form>
+</section>
+
+<form th:fragment="serie" method="post" class="serie" th:classappend="${serie.concluida} ? 'concluida'"
+      th:action="@{/series/{id}(id=${serie.id})}" th:hx-post="@{/series/{id}(id=${serie.id})}"
+      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button"
+      th:with="comErro=${erroSerieId != null and erroSerieId == serie.id}">
+    <span class="serie-numero" th:text="${serie.ordem}">1</span>
+    <span class="serie-anterior" th:text="${serie.anterior} ? ${serie.anterior.texto} : '—'">—</span>
+    <th:block th:unless="${exercicio.porDistancia()}">
+        <input type="number" name="peso" class="campo-serie serie-campo-largo" inputmode="decimal"
+               min="0" max="999.99" step="0.01"
+               th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
+               th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
+               th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso}"
+               th:autofocus="${comErro}"
+               th:aria-label="|Peso da série ${serie.ordem} em kg|">
+        <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
+               min="0" max="999" step="1"
+               th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
+               th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
+               th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps}"
+               th:aria-label="|Repetições da série ${serie.ordem}|">
+    </th:block>
+    <th:block th:if="${exercicio.porDistancia()}">
+        <input type="number" name="distanciaKm" class="campo-serie serie-campo-largo" inputmode="decimal"
+               min="0" max="999.99" step="0.01"
+               th:classappend="${comErro and camposComErro.contains('distanciaKm')} ? 'is-invalid'"
+               th:value="${comErro} ? ${serieEnviada.distanciaKm} : ${serie.distanciaKm}"
+               th:placeholder="${serie.anterior?.distanciaKm}"
+               th:autofocus="${comErro}"
+               th:aria-label="|Distância da série ${serie.ordem} em km|">
+        <input type="number" name="duracaoMin" class="campo-serie serie-campo" inputmode="numeric"
+               min="0" max="999" step="1"
+               th:classappend="${comErro and camposComErro.contains('duracaoMin')} ? 'is-invalid'"
+               th:value="${comErro} ? ${serieEnviada.duracaoMin} : ${serie.duracaoMin}"
+               th:placeholder="${serie.anterior?.duracaoMin}"
+               th:aria-label="|Tempo da série ${serie.ordem} em minutos|">
+    </th:block>
+    <button type="submit" class="btn btn-icone serie-acao"
+            th:classappend="${serie.concluida} ? 'btn-destaque' : 'btn-secondary'"
+            th:aria-label="${serie.concluida} ? |Salvar de novo a série ${serie.ordem}| : |Concluir a série ${serie.ordem}|">
+        <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+    </button>
+    <div th:if="${comErro}" class="serie-erros invalid-feedback d-block" role="alert">
+        <div th:each="erro : ${errosSerie}" th:text="${erro}">Informe as repetições.</div>
+    </div>
+</form>
 </body>
 </html>

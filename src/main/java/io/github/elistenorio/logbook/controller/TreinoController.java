@@ -1,5 +1,6 @@
 package io.github.elistenorio.logbook.controller;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -12,10 +13,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import io.github.elistenorio.logbook.dto.SerieRequest;
+import io.github.elistenorio.logbook.dto.TreinoResponse;
+import io.github.elistenorio.logbook.dto.TreinoResponse.ExercicioDoTreino;
 import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
 import io.github.elistenorio.logbook.service.ExercicioService;
 import io.github.elistenorio.logbook.service.TreinoService;
@@ -30,6 +34,8 @@ public class TreinoController {
     private final TreinoService treinoService;
     private final ExercicioService exercicioService;
     private final MessageSource mensagens;
+
+    private static final String HTMX = "HX-Request";
 
     @GetMapping("/treinos")
     public String historico(Model model) {
@@ -76,23 +82,29 @@ public class TreinoController {
     public String adicionar(@PathVariable Long id,
                             @RequestParam(required = false) String q,
                             @RequestParam(required = false) GrupoMuscular grupo,
+                            @RequestHeader(value = HTMX, required = false) String htmx,
                             Model model) {
-        String busca = q == null ? "" : q.strip();
-        model.addAttribute("base", "/treinos/" + id);
-        model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
-        model.addAttribute("jaAdicionadoTexto", "Já está no treino");
-        model.addAttribute("q", busca);
-        model.addAttribute("grupo", grupo);
-        model.addAttribute("grupos", exercicioService.gruposEmUso());
-        model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
+        escolha(model, id, q, grupo);
+        if (htmx != null) {
+            model.addAttribute("painel", true);
+            return "escolher-exercicio :: conteudo";
+        }
         return "escolher-exercicio";
     }
 
     @PostMapping("/treinos/{id}/exercicios")
     public String adicionarExercicio(@PathVariable Long id, @RequestParam Long exercicioId,
                                      @RequestParam(required = false) String q,
-                                     @RequestParam(required = false) GrupoMuscular grupo) {
+                                     @RequestParam(required = false) GrupoMuscular grupo,
+                                     @RequestHeader(value = HTMX, required = false) String htmx,
+                                     Model model) {
         treinoService.adicionarExercicio(id, exercicioId);
+        if (htmx != null) {
+            escolha(model, id, q, grupo);
+            model.addAttribute("painel", true);
+            model.addAttribute("treino", treinoService.detalhe(id));
+            return "escolher-exercicio :: resposta-adicionar";
+        }
         String volta = UriComponentsBuilder.fromPath("/treinos/{id}/adicionar")
                 .queryParamIfPresent("q", Optional.ofNullable(q).filter(texto -> !texto.isBlank()))
                 .queryParamIfPresent("grupo", Optional.ofNullable(grupo))
@@ -104,26 +116,30 @@ public class TreinoController {
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/mover")
-    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao) {
+    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao,
+                        @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.mover(id, treinoExercicioId, "cima".equals(direcao));
-        return noExercicio(id, treinoExercicioId);
+        return htmx != null ? respostaLista(model, id) : noExercicio(id, treinoExercicioId);
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/remover")
-    public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+    public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId,
+                                   @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.removerExercicio(id, treinoExercicioId);
-        return "redirect:/treinos/" + id;
+        return htmx != null ? respostaLista(model, id) : "redirect:/treinos/" + id;
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/series")
-    public String adicionarSerie(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+    public String adicionarSerie(@PathVariable Long id, @PathVariable Long treinoExercicioId,
+                                 @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.adicionarSerie(id, treinoExercicioId);
-        return noExercicio(id, treinoExercicioId);
+        return htmx != null ? respostaExercicio(model, new LocalDaSerie(id, treinoExercicioId)) : noExercicio(id, treinoExercicioId);
     }
 
     @PostMapping("/series/{id}")
     public String salvarSerie(@PathVariable Long id,
                               @Valid @ModelAttribute("serieEnviada") SerieRequest request, BindingResult resultado,
+                              @RequestHeader(value = HTMX, required = false) String htmx,
                               Model model, Locale locale) {
         treinoService.completar(id, request);
         treinoService.validarSerie(id, request, resultado);
@@ -134,16 +150,18 @@ public class TreinoController {
                     .distinct()
                     .toList());
             model.addAttribute("camposComErro", resultado.getFieldErrors().stream().map(FieldError::getField).toList());
-            return pagina(model, treinoService.local(id).treinoId());
+            LocalDaSerie local = treinoService.local(id);
+            return htmx != null ? respostaSerie(model, local, id) : pagina(model, local.treinoId());
         }
         LocalDaSerie local = treinoService.salvarSerie(id, request);
-        return noExercicio(local.treinoId(), local.treinoExercicioId());
+        return htmx != null ? respostaSerie(model, local, id) : noExercicio(local.treinoId(), local.treinoExercicioId());
     }
 
     @PostMapping("/series/{id}/remover")
-    public String removerSerie(@PathVariable Long id) {
+    public String removerSerie(@PathVariable Long id, @RequestHeader(value = HTMX, required = false) String htmx,
+                               Model model) {
         LocalDaSerie local = treinoService.removerSerie(id);
-        return noExercicio(local.treinoId(), local.treinoExercicioId());
+        return htmx != null ? respostaExercicio(model, local) : noExercicio(local.treinoId(), local.treinoExercicioId());
     }
 
     @PostMapping("/treinos/{id}/descartar")
@@ -155,6 +173,50 @@ public class TreinoController {
     private String pagina(Model model, Long id) {
         model.addAttribute("treino", treinoService.detalhe(id));
         return "treinos/andamento";
+    }
+
+    private String respostaSerie(Model model, LocalDaSerie local, Long serieId) {
+        ExercicioDoTreino exercicio = noModelo(model, local);
+        model.addAttribute("serie", exercicio.series().stream()
+                .filter(serie -> serie.id().equals(serieId))
+                .findFirst()
+                .orElseThrow());
+        return "treinos/andamento :: resposta-serie";
+    }
+
+    private void escolha(Model model, Long id, String q, GrupoMuscular grupo) {
+        String busca = q == null ? "" : q.strip();
+        model.addAttribute("base", "/treinos/" + id);
+        model.addAttribute("jaAdicionados", treinoService.idsDosExercicios(id));
+        model.addAttribute("jaAdicionadoTexto", "Já está no treino");
+        model.addAttribute("q", busca);
+        model.addAttribute("grupo", grupo);
+        model.addAttribute("grupos", exercicioService.gruposEmUso());
+        model.addAttribute("exercicios", exercicioService.buscar(busca, grupo));
+    }
+
+    private String respostaLista(Model model, Long treinoId) {
+        model.addAttribute("treino", treinoService.detalhe(treinoId));
+        return "treinos/andamento :: resposta-lista";
+    }
+
+    private String respostaExercicio(Model model, LocalDaSerie local) {
+        ExercicioDoTreino exercicio = noModelo(model, local);
+        List<ExercicioDoTreino> exercicios = ((TreinoResponse) model.getAttribute("treino")).exercicios();
+        model.addAttribute("primeiro", exercicios.getFirst().equals(exercicio));
+        model.addAttribute("ultimo", exercicios.getLast().equals(exercicio));
+        return "treinos/andamento :: resposta-exercicio";
+    }
+
+    private ExercicioDoTreino noModelo(Model model, LocalDaSerie local) {
+        TreinoResponse treino = treinoService.detalhe(local.treinoId());
+        model.addAttribute("treino", treino);
+        ExercicioDoTreino exercicio = treino.exercicios().stream()
+                .filter(item -> item.id().equals(local.treinoExercicioId()))
+                .findFirst()
+                .orElseThrow();
+        model.addAttribute("exercicio", exercicio);
+        return exercicio;
     }
 
     private static String noExercicio(Long treinoId, Long treinoExercicioId) {

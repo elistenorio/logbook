@@ -5,56 +5,74 @@
     <title>Adicionar exercício · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe pagina-com-acoes"
-      th:with="acao=|${base}/adicionar|,
-               volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})}">
+<main class="pagina pagina-detalhe pagina-com-acoes">
+    <th:block th:replace="~{this :: conteudo}"></th:block>
+    <script th:src="@{/js/busca.js}" defer></script>
+</main>
+
+<th:block th:fragment="conteudo"
+          th:with="acao=|${base}/adicionar|,
+                   volta=${#strings.isEmpty(q)} ? @{${acao}} : @{${acao}(q=${q})},
+                   noPainel=${painel != null and painel}">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
+        <button th:if="${noPainel}" type="button" class="btn btn-secondary btn-icone" data-fechar-painel aria-label="Fechar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </button>
         <h1 class="h2 flex-grow-1 mb-0">Adicionar exercício</h1>
     </header>
 
     <form th:replace="~{fragments/lista-exercicios :: busca(${acao}, ${q}, ${grupo})}"></form>
 
-    <nav th:replace="~{fragments/lista-exercicios :: grupos(${acao}, ${grupos}, ${grupo}, ${q})}"></nav>
+    <div id="resultados-busca" class="resultados-busca">
+        <nav th:replace="~{fragments/lista-exercicios :: grupos(${acao}, ${grupos}, ${grupo}, ${q})}"></nav>
 
-    <th:block th:unless="${#lists.isEmpty(exercicios)}">
-        <div class="lista-cartao">
-            <div th:each="exercicio : ${exercicios}" th:id="|exercicio-${exercicio.id}|"
-                 class="item-exercicio" th:classappend="${jaAdicionados.contains(exercicio.id)} ? 'adicionado'">
-                <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
-                <span th:if="${jaAdicionados.contains(exercicio.id)}" class="item-acao item-acao-adicionado">
-                    <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
-                    <span class="visually-hidden" th:text="${jaAdicionadoTexto}">Já está na rotina</span>
-                </span>
-                <form th:unless="${jaAdicionados.contains(exercicio.id)}" method="post"
-                      th:action="@{|${base}/exercicios|}">
-                    <input type="hidden" name="exercicioId" th:value="${exercicio.id}">
-                    <input th:unless="${#strings.isEmpty(q)}" type="hidden" name="q" th:value="${q}">
-                    <input th:if="${grupo != null}" type="hidden" name="grupo" th:value="${grupo}">
-                    <button type="submit" class="btn btn-secondary btn-icone"
-                            th:aria-label="|Adicionar ${exercicio.nome}|">
-                        <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
-                    </button>
-                </form>
+        <th:block th:unless="${#lists.isEmpty(exercicios)}">
+            <div class="lista-cartao">
+                <div th:each="exercicio : ${exercicios}" th:id="|exercicio-${exercicio.id}|"
+                     class="item-exercicio" th:classappend="${jaAdicionados.contains(exercicio.id)} ? 'adicionado'">
+                    <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
+                    <span th:if="${jaAdicionados.contains(exercicio.id)}" class="item-acao item-acao-adicionado">
+                        <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+                        <span class="visually-hidden" th:text="${jaAdicionadoTexto}">Já está na rotina</span>
+                    </span>
+                    <form th:unless="${jaAdicionados.contains(exercicio.id)}" method="post"
+                          th:action="@{|${base}/exercicios|}">
+                        <input type="hidden" name="exercicioId" th:value="${exercicio.id}">
+                        <input th:unless="${#strings.isEmpty(q)}" type="hidden" name="q" th:value="${q}">
+                        <input th:if="${grupo != null}" type="hidden" name="grupo" th:value="${grupo}">
+                        <button type="submit" class="btn btn-secondary btn-icone"
+                                th:aria-label="|Adicionar ${exercicio.nome}|">
+                            <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                        </button>
+                    </form>
+                </div>
             </div>
-        </div>
 
-        <a th:unless="${#strings.isEmpty(q)}" th:href="@{/exercicios/novo(nome=${q}, volta=${volta})}"
-           class="btn btn-fantasma align-self-center">
-            <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
-            <span th:text="|Criar “${q}”|">Criar “supino”</span>
-        </a>
-    </th:block>
+            <a th:unless="${#strings.isEmpty(q)}" th:href="@{/exercicios/novo(nome=${q}, volta=${volta})}"
+               class="btn btn-fantasma align-self-center" hx-boost="false">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                <span th:text="|Criar “${q}”|">Criar “supino”</span>
+            </a>
+        </th:block>
 
-    <th:block th:if="${#lists.isEmpty(exercicios)}">
-        <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q}, ${volta})}"></div>
-    </th:block>
+        <th:block th:if="${#lists.isEmpty(exercicios)}">
+            <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q}, ${volta})}"></div>
+        </th:block>
+    </div>
 
     <div class="acoes-fixas">
-        <a th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <a th:unless="${noPainel}" th:href="@{${base}}" class="btn btn-primary btn-lg w-100">Concluir</a>
+        <button th:if="${noPainel}" type="button" class="btn btn-primary btn-lg w-100" data-fechar-painel>Concluir</button>
     </div>
-</main>
+</th:block>
+
+<th:block th:fragment="resposta-adicionar">
+    <th:block th:replace="~{this :: conteudo}"></th:block>
+    <div th:replace="~{treinos/andamento :: lista(true)}"></div>
+    <span th:replace="~{treinos/andamento :: contador(true)}"></span>
+</th:block>
 </body>
 </html>
