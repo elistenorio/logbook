@@ -1062,7 +1062,8 @@ textarea.campo-notas {
 }
 
 .contador-series,
-.lista-exercicios-treino {
+.lista-exercicios-treino,
+.resultados-busca {
     display: contents;
 }
 

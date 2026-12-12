@@ -15,21 +15,25 @@
 
     <form th:replace="~{fragments/lista-exercicios :: busca('/exercicios', ${q}, ${grupo})}"></form>
 
-    <nav th:replace="~{fragments/lista-exercicios :: grupos('/exercicios', ${grupos}, ${grupo}, ${q})}"></nav>
+    <div id="resultados-busca" class="resultados-busca">
+        <nav th:replace="~{fragments/lista-exercicios :: grupos('/exercicios', ${grupos}, ${grupo}, ${q})}"></nav>
 
-    <div th:unless="${#lists.isEmpty(exercicios)}" class="lista-cartao">
-        <a th:each="exercicio : ${exercicios}" th:href="@{/exercicios/{id}/editar(id=${exercicio.id})}"
-           class="item-exercicio">
-            <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
-            <span class="item-acao">
-                <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
-            </span>
-        </a>
+        <div th:unless="${#lists.isEmpty(exercicios)}" class="lista-cartao">
+            <a th:each="exercicio : ${exercicios}" th:href="@{/exercicios/{id}/editar(id=${exercicio.id})}"
+               class="item-exercicio">
+                <span th:replace="~{fragments/lista-exercicios :: info(${exercicio})}"></span>
+                <span class="item-acao">
+                    <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+                </span>
+            </a>
+        </div>
+
+        <th:block th:if="${#lists.isEmpty(exercicios)}">
+            <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q}, null)}"></div>
+        </th:block>
     </div>
 
-    <th:block th:if="${#lists.isEmpty(exercicios)}">
-        <div th:replace="~{fragments/lista-exercicios :: nada-encontrado(${q}, null)}"></div>
-    </th:block>
+    <script th:src="@{/js/busca.js}" defer></script>
 </main>
 </body>
 </html>
