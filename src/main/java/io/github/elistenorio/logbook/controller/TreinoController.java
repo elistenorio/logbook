@@ -110,15 +110,17 @@ public class TreinoController {
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/mover")
-    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao) {
+    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao,
+                        @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.mover(id, treinoExercicioId, "cima".equals(direcao));
-        return noExercicio(id, treinoExercicioId);
+        return htmx != null ? respostaLista(model, id) : noExercicio(id, treinoExercicioId);
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/remover")
-    public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId) {
+    public String removerExercicio(@PathVariable Long id, @PathVariable Long treinoExercicioId,
+                                   @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
         treinoService.removerExercicio(id, treinoExercicioId);
-        return "redirect:/treinos/" + id;
+        return htmx != null ? respostaLista(model, id) : "redirect:/treinos/" + id;
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/series")
@@ -174,6 +176,11 @@ public class TreinoController {
                 .findFirst()
                 .orElseThrow());
         return "treinos/andamento :: resposta-serie";
+    }
+
+    private String respostaLista(Model model, Long treinoId) {
+        model.addAttribute("treino", treinoService.detalhe(treinoId));
+        return "treinos/andamento :: resposta-lista";
     }
 
     private String respostaExercicio(Model model, LocalDaSerie local) {

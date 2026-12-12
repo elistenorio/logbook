@@ -39,6 +39,11 @@
     <script th:src="@{/js/treino.js}" defer></script>
 </main>
 
+<th:block th:fragment="resposta-lista">
+    <div th:replace="~{this :: lista(false)}"></div>
+    <span th:replace="~{this :: contador(true)}"></span>
+</th:block>
+
 <th:block th:fragment="resposta-exercicio">
     <section th:replace="~{this :: exercicio(${primeiro}, ${ultimo})}"></section>
     <span th:replace="~{this :: contador(true)}"></span>
@@ -90,13 +95,17 @@
                 <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
             </summary>
             <div class="menu-acoes-lista menu-acoes-largo">
-                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}">
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
                     <button type="submit" class="menu-acoes-item" th:disabled="${primeiro}">
                         <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
                         Subir
                     </button>
                 </form>
-                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}">
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
                     <button type="submit" class="menu-acoes-item" th:disabled="${ultimo}">
                         <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
                         Descer
@@ -111,7 +120,9 @@
                         Remover última série
                     </button>
                 </form>
-                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}">
+                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}"
+                      th:hx-post="@{/treinos/{id}/exercicios/{item}/remover(id=${treino.id}, item=${exercicio.id})}"
+                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
                     <button type="submit" class="menu-acoes-item menu-acoes-perigo">
                         <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
                         Remover exercício
