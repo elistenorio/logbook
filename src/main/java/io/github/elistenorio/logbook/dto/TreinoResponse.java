@@ -34,7 +34,9 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
     }
 
     public record ExercicioDoTreino(Long id, Long exercicioId, String nome, TipoExercicio tipo, String meta,
-                                    Sugestao sugestao, List<SerieDoTreino> series) {
+                                    Integer descansoSeg, Sugestao sugestao, List<SerieDoTreino> series) {
+
+        private static final int DESCANSO_PADRAO_SEG = 120;
 
         static ExercicioDoTreino de(TreinoExercicio item, List<Serie> anterior, Sugestao sugestao) {
             Long exercicioId = item.getExercicio() == null ? null : item.getExercicio().getId();
@@ -44,7 +46,17 @@ public record TreinoResponse(Long id, String nome, long minutos, List<ExercicioD
                             ? Anterior.de(anterior.get(serie.getOrdem() - 1), item.getTipo(), pesoCorporal) : null))
                     .toList();
             return new ExercicioDoTreino(item.getId(), exercicioId, item.getNome(), item.getTipo(), meta(item),
-                    sugestao, series);
+                    descanso(item), sugestao, series);
+        }
+
+        private static Integer descanso(TreinoExercicio item) {
+            if (item.getTipo() == TipoExercicio.DISTANCIA_TEMPO) {
+                return null;
+            }
+            if (item.getDescansoSeg() == null) {
+                return DESCANSO_PADRAO_SEG;
+            }
+            return item.getDescansoSeg() > 0 ? item.getDescansoSeg() : null;
         }
 
         private static String meta(TreinoExercicio item) {
