@@ -157,6 +157,13 @@ public class TreinoController {
         return htmx != null ? respostaSerie(model, local, id) : noExercicio(local.treinoId(), local.treinoExercicioId());
     }
 
+    @PostMapping("/series/{id}/desfazer")
+    public String desfazerSerie(@PathVariable Long id, @RequestHeader(value = HTMX, required = false) String htmx,
+                                Model model) {
+        LocalDaSerie local = treinoService.desfazerSerie(id);
+        return htmx != null ? respostaSerie(model, local, id) : noExercicio(local.treinoId(), local.treinoExercicioId());
+    }
+
     @PostMapping("/series/{id}/remover")
     public String removerSerie(@PathVariable Long id, @RequestHeader(value = HTMX, required = false) String htmx,
                                Model model) {

@@ -193,6 +193,14 @@ public class TreinoService {
     }
 
     @Transactional
+    public LocalDaSerie desfazerSerie(Long serieId) {
+        Serie serie = buscarSerie(serieId);
+        serie.setConcluida(false);
+        serie.setConcluidaEm(null);
+        return local(serie);
+    }
+
+    @Transactional
     public LocalDaSerie removerSerie(Long serieId) {
         Serie serie = buscarSerie(serieId);
         LocalDaSerie local = local(serie);
