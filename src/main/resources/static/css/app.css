@@ -931,7 +931,8 @@ textarea.campo-notas {
     background-color: var(--bs-tertiary-bg);
 }
 
-.menu-acoes[open] > summary::before {
+.menu-acoes[open] > summary::before,
+.linha-editavel[open] > summary::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -940,7 +941,8 @@ textarea.campo-notas {
     background-color: var(--lb-fundo-sobreposicao);
 }
 
-.menu-acoes-lista {
+.menu-acoes-lista,
+.painel-baixo {
     position: fixed;
     left: 50%;
     bottom: 0;
@@ -958,7 +960,8 @@ textarea.campo-notas {
     transform: translateX(-50%);
 }
 
-.menu-acoes-lista::before {
+.menu-acoes-lista::before,
+.painel-baixo::before {
     content: "";
     align-self: center;
     width: 36px;
