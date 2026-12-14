@@ -37,6 +37,7 @@ public class RotinaService {
     private final RotinaRepository rotinaRepository;
     private final ExercicioRepository exercicioRepository;
     private final TreinoRepository treinoRepository;
+    private final AjustesService ajustesService;
 
     public List<RotinaResponse> listar() {
         Map<Long, Instant> ultimos = treinoRepository.findUltimosPorRotina().stream()
@@ -50,7 +51,7 @@ public class RotinaService {
         List<Rotina> principais = rotinaRepository.findAllByOrderByCriadoEmAscIdAsc().stream()
                 .filter(Rotina::isPrincipal)
                 .toList();
-        return SeriesPorSemanaResponse.de(principais);
+        return SeriesPorSemanaResponse.de(principais, ajustesService.metas());
     }
 
     public RotinaRequest formulario(Long id) {

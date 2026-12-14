@@ -7,7 +7,7 @@
 <body>
 <main class="pagina pagina-detalhe">
     <header class="cabecalho-pagina cabecalho-detalhe">
-        <a th:href="@{/}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+        <a th:href="@{${volta}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <h1 class="h2 flex-grow-1 mb-0">Ajustes</h1>
@@ -31,6 +31,32 @@
                 </div>
             </div>
         </fieldset>
+
+        <details class="secao-metas" id="metas" th:open="${metasAbertas}">
+            <summary>
+                <span class="secao-metas-textos">
+                    <span class="h3 mb-0">Séries por semana</span>
+                    <span class="campo-ajuda" th:text="*{resumoDasMetas()}">Metas de 6 a 12 séries em 12 músculos</span>
+                </span>
+                <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+            </summary>
+            <p class="campo-ajuda">Quantas séries você quer fazer por músculo na semana. A tela Séries por semana compara as suas rotinas com estes números.</p>
+            <div class="campos-ajustes">
+                <div th:each="grupo : ${grupos}" class="campo-ajuste">
+                    <label class="campo-ajuste-nome" th:for="|metas${grupo}|" th:text="${grupo.nome}">Peito</label>
+                    <div class="campo-ajuste-valor">
+                        <input type="number" class="form-control" inputmode="numeric" min="1" max="40" step="1"
+                               th:field="*{metas[__${grupo}__]}" th:errorclass="is-invalid"
+                               th:attr="aria-describedby=${#fields.hasErrors('metas[__${grupo}__]')} ? |metas${grupo}-erro|">
+                        <span class="text-body-secondary">séries</span>
+                    </div>
+                    <div th:if="${#fields.hasErrors('metas[__${grupo}__]')}" class="invalid-feedback d-block"
+                         th:id="|metas${grupo}-erro|" th:errors="*{metas[__${grupo}__]}">Use de 1 a 40 séries.</div>
+                </div>
+            </div>
+        </details>
+
+        <input th:if="${de}" type="hidden" name="de" th:value="${de}">
 
         <div class="formulario-acoes">
             <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>

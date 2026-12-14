@@ -2143,6 +2143,58 @@ textarea.campo-notas-treino {
     --bs-btn-color: var(--bs-secondary-color);
 }
 
+.secao-metas > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+    list-style: none;
+    cursor: pointer;
+}
+
+.secao-metas > summary::-webkit-details-marker {
+    display: none;
+}
+
+.secao-metas > summary:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.secao-metas > summary .icone {
+    flex-shrink: 0;
+    color: var(--bs-secondary-color);
+}
+
+.secao-metas[open] > summary .icone {
+    transform: rotate(180deg);
+}
+
+.secao-metas-textos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.secao-metas-textos .campo-ajuda {
+    margin-top: var(--lb-espaco-1);
+}
+
+.secao-metas > .campo-ajuda {
+    margin: var(--lb-espaco-3) 0 var(--lb-espaco-2);
+}
+
+.link-acao {
+    align-self: flex-start;
+    font-weight: 500;
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+.link-acao:hover {
+    color: var(--bs-body-color);
+    text-decoration: underline;
+}
+
 .campos-ajustes {
     display: flex;
     flex-direction: column;
@@ -2271,15 +2323,48 @@ textarea.campo-notas-treino {
     border-radius: var(--bs-border-radius-pill);
 }
 
+.series-grupo-meta {
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
 .series-exercicios {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-3);
     margin: 0 var(--lb-espaco-4) var(--lb-espaco-3);
     padding: var(--lb-espaco-3);
-    list-style: none;
     background-color: var(--bs-tertiary-bg);
     border-radius: var(--bs-border-radius);
+}
+
+.series-rotina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+}
+
+.series-rotina + .series-rotina {
+    padding-top: var(--lb-espaco-3);
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.series-rotina-linha {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--bs-secondary-color);
+}
+
+.series-rotina ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 .series-exercicios li {

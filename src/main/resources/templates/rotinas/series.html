@@ -13,7 +13,7 @@
         <h1 class="h2 flex-grow-1 mb-0">Séries por semana</h1>
     </header>
 
-    <p class="text-body-secondary mb-0">Pelas rotinas principais.</p>
+    <p class="text-body-secondary mb-0">Séries planejadas nas rotinas principais, comparadas com a sua meta de cada músculo.</p>
 
     <div class="series-grupos">
         <th:block th:each="grupo : ${series.grupos}">
@@ -21,28 +21,38 @@
                 <summary>
                     <span class="series-grupo-linha">
                         <span class="series-grupo-nome" th:text="${grupo.nome}">Costas</span>
-                        <span class="series-grupo-numero" th:text="${grupo.series}">10</span>
+                        <span class="series-grupo-numero">
+                            <span th:text="${grupo.series}">10</span>
+                            <span class="series-grupo-meta" th:text="|de ${grupo.meta}|">de 12</span>
+                        </span>
                         <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
                     </span>
                     <span class="series-barra">
                         <span class="series-barra-preenchida" th:style="|width: ${grupo.largura}%|"></span>
                     </span>
                 </summary>
-                <ul class="series-exercicios">
-                    <li th:each="item : ${grupo.exercicios}">
-                        <span class="series-exercicio-info">
-                            <span class="series-exercicio-nome" th:text="${item.nome}">Rosca direta (barra)</span>
-                            <span class="texto-legenda text-body-secondary"
-                                  th:text="${item.secundario} ? |${item.rotina} · secundário| : ${item.rotina}">Pull A</span>
-                        </span>
-                        <span class="series-exercicio-numero" th:text="${item.series}">3</span>
-                    </li>
-                </ul>
+                <div class="series-exercicios">
+                    <section th:each="rotina : ${grupo.rotinas}" class="series-rotina" th:aria-label="${rotina.nome}">
+                        <p class="series-rotina-linha">
+                            <span th:text="${rotina.nome}">Pull A</span>
+                            <span th:text="${rotina.series}">5</span>
+                        </p>
+                        <ul>
+                            <li th:each="item : ${rotina.exercicios}">
+                                <span class="series-exercicio-info">
+                                    <span class="series-exercicio-nome" th:text="${item.nome}">Rosca direta (barra)</span>
+                                    <span th:if="${item.secundario}" class="texto-legenda text-body-secondary">secundário</span>
+                                </span>
+                                <span class="series-exercicio-numero" th:text="${item.series}">3</span>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
             </details>
             <div th:if="${grupo.zerado}" class="series-grupo series-grupo-zerado">
                 <span class="series-grupo-linha">
                     <span class="series-grupo-nome" th:text="${grupo.nome}">Abdômen</span>
-                    <span class="series-grupo-numero">0</span>
+                    <span class="series-grupo-numero" th:text="|0 de ${grupo.meta}|">0 de 6</span>
                     <span class="series-grupo-espaco"></span>
                 </span>
                 <span class="series-barra"></span>
@@ -51,6 +61,8 @@
     </div>
 
     <p class="texto-legenda text-body-secondary mb-0">Séries em músculo secundário contam pela metade.</p>
+
+    <a th:href="@{/ajustes(de='series')} + '#metas'" class="link-acao">Ajustar metas</a>
 </main>
 </body>
 </html>
