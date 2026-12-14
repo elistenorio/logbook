@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,18 +15,24 @@ import io.github.elistenorio.logbook.entity.TreinoExercicio;
 import io.github.elistenorio.logbook.entity.enums.Equipamento;
 import io.github.elistenorio.logbook.entity.enums.TipoExercicio;
 
-public record TreinoResponse(Long id, String nome, long minutos, boolean emEdicao, String data,
+public record TreinoResponse(Long id, String nome, long minutos, boolean emEdicao, String data, String horario,
                              List<ExercicioDoTreino> exercicios) {
 
     public static TreinoResponse de(Treino treino, Instant agora, Map<Long, List<Serie>> anteriores,
                                     Map<Long, Sugestao> sugestoes) {
         long minutos = Math.max(0, Duration.between(treino.getIniciadoEm(), agora).toMinutes());
         String data = ResumoTreinoResponse.dataCurta(treino.getIniciadoEm().atZone(ResumoTreinoResponse.FUSO));
-        return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getFinalizadoEm() != null, data,
+        String horario = treino.getFinalizadoEm() == null ? null
+                : hora(treino.getIniciadoEm()) + " – " + hora(treino.getFinalizadoEm());
+        return new TreinoResponse(treino.getId(), treino.getNome(), minutos, treino.getFinalizadoEm() != null, data, horario,
                 treino.getExercicios().stream()
                         .map(item -> ExercicioDoTreino.de(item, anteriores.getOrDefault(item.getId(), List.of()),
                                 sugestoes.get(item.getId())))
                         .toList());
+    }
+
+    private static String hora(Instant momento) {
+        return momento.atZone(ResumoTreinoResponse.FUSO).format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 
     public long seriesConcluidas() {
