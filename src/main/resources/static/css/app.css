@@ -1222,10 +1222,13 @@ textarea.campo-notas {
 .serie-anterior {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
     font-size: 0.8125rem;
     line-height: 1.125rem;
     color: var(--bs-secondary-color);
     text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .serie-colunas .serie-anterior {
@@ -1831,6 +1834,12 @@ textarea.campo-notas-treino {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-2);
+}
+
+.exercicio-feito-titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 }
 
 .tabela-series {

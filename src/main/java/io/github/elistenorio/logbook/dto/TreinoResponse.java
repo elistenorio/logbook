@@ -116,7 +116,7 @@ public record TreinoResponse(Long id, String nome, long minutos, boolean emEdica
             } else if (serie.getPeso() == null || serie.getPeso().signum() == 0) {
                 texto = serie.getReps() + " reps";
             } else {
-                texto = (pesoCorporal ? "+" : "") + peso + " × " + serie.getReps();
+                texto = (pesoCorporal ? "+" : "") + peso + " kg × " + serie.getReps();
             }
             return new Anterior(texto, peso, serie.getReps(), distancia, minutos(serie.getDuracaoSeg()));
         }
