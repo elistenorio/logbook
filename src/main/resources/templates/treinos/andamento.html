@@ -85,6 +85,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/htmx.org@2/dist/htmx.min.js" defer></script>
     <script th:src="@{/js/treino.js}" defer></script>
+    <script th:src="@{/js/arrastar.js}" defer></script>
     <script th:unless="${treino.emEdicao}" th:src="@{/js/descanso.js}" defer></script>
 </main>
 
@@ -126,6 +127,24 @@
     <th:block th:each="exercicio, estado : ${treino.exercicios}">
         <section th:replace="~{this :: exercicio(${estado.first}, ${estado.last})}"></section>
     </th:block>
+
+    <form th:if="${#lists.size(treino.exercicios) > 1}" class="reordenar" method="post"
+          th:action="@{/treinos/{id}/exercicios/ordem(id=${treino.id})}"
+          th:hx-post="@{/treinos/{id}/exercicios/ordem(id=${treino.id})}"
+          hx-target="#lista-exercicios" hx-swap="outerHTML">
+        <p class="texto-legenda text-body-secondary mb-0" id="ajuda-reordenar">Arraste para mudar a ordem. Solte para voltar às séries.</p>
+        <ol class="reordenar-lista" aria-describedby="ajuda-reordenar">
+            <li th:each="exercicio : ${treino.exercicios}" th:data-id="${exercicio.id}">
+                <input type="hidden" name="ordem" th:value="${exercicio.id}">
+                <button type="button" class="reordenar-alca"
+                        th:aria-label="|Mover ${exercicio.nome}. Use as setas para cima e para baixo.|">
+                    <svg th:replace="~{fragments/icone :: icone('grip-vertical')}"></svg>
+                </button>
+                <span class="reordenar-nome" th:text="${exercicio.nome}">Supino reto (barra)</span>
+            </li>
+        </ol>
+        <button type="button" class="btn btn-secondary w-100" data-sair-reordenar>Pronto</button>
+    </form>
 </div>
 
 <section th:fragment="exercicio(primeiro, ultimo)" class="exercicio-treino"
@@ -150,22 +169,10 @@
                     <p th:if="${exercicio.meta}" class="texto-legenda text-body-secondary mb-0" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
                 </div>
                 <div class="menu-acoes-opcoes">
-                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
-                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
-                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
-                    <button type="submit" class="menu-acoes-item" th:disabled="${primeiro}">
-                        <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
-                        Subir
-                    </button>
-                </form>
-                <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
-                      th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='baixo')}"
-                      hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
-                    <button type="submit" class="menu-acoes-item" th:disabled="${ultimo}">
-                        <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
-                        Descer
-                    </button>
-                </form>
+                <button th:unless="${primeiro and ultimo}" type="button" class="menu-acoes-item" data-reordenar>
+                    <svg th:replace="~{fragments/icone :: icone('grip-vertical')}"></svg>
+                    Reordenar exercícios
+                </button>
                 <form method="post"
                       th:action="${#lists.isEmpty(exercicio.series)} ? @{/treinos/{id}(id=${treino.id})} : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
                       th:hx-post="${#lists.isEmpty(exercicio.series)} ? null : @{/series/{s}/remover(s=${exercicio.series[exercicio.series.size() - 1].id})}"
@@ -197,9 +204,17 @@
             <span class="serie-acao"></span>
         </div>
 
-        <th:block th:each="serie : ${exercicio.series}">
+        <div th:each="serie : ${exercicio.series}" class="serie-deslize">
+            <form method="post" class="serie-apagar" th:action="@{/series/{s}/remover(s=${serie.id})}"
+                  th:hx-post="@{/series/{s}/remover(s=${serie.id})}"
+                  hx-target="closest section" hx-swap="outerHTML" hx-disabled-elt="find button">
+                <button type="submit" class="btn btn-icone serie-apagar-botao" tabindex="-1"
+                        th:aria-label="|Apagar a série ${serie.ordem}|">
+                    <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
+                </button>
+            </form>
             <form th:replace="~{this :: serie}"></form>
-        </th:block>
+        </div>
     </div>
 
     <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/series(id=${treino.id}, item=${exercicio.id})}"

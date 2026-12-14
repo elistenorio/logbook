@@ -128,11 +128,11 @@ public class TreinoController {
         return "redirect:" + volta;
     }
 
-    @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/mover")
-    public String mover(@PathVariable Long id, @PathVariable Long treinoExercicioId, @RequestParam String direcao,
-                        @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
-        treinoService.mover(id, treinoExercicioId, "cima".equals(direcao));
-        return htmx != null ? respostaLista(model, id) : noExercicio(id, treinoExercicioId);
+    @PostMapping("/treinos/{id}/exercicios/ordem")
+    public String reordenar(@PathVariable Long id, @RequestParam(required = false) List<Long> ordem,
+                            @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
+        treinoService.reordenar(id, ordem);
+        return htmx != null ? respostaLista(model, id) : "redirect:" + caminho(id);
     }
 
     @PostMapping("/treinos/{id}/exercicios/{treinoExercicioId}/remover")
