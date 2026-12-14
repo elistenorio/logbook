@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import io.github.elistenorio.logbook.dto.ConcluirEdicaoRequest;
 import io.github.elistenorio.logbook.dto.FinalizarRequest;
+import io.github.elistenorio.logbook.dto.HorarioRequest;
 import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
 import io.github.elistenorio.logbook.dto.TreinoResponse;
@@ -82,6 +84,33 @@ public class TreinoController {
             return paginaResumo(model, id);
         }
         treinoService.finalizar(id, request);
+        return "redirect:/treinos/" + id;
+    }
+
+    @PostMapping("/treinos/{id}/horario")
+    public String mudarHorario(@PathVariable Long id, @Valid @ModelAttribute("form") HorarioRequest request,
+                               BindingResult resultado,
+                               @RequestHeader(value = HTMX, required = false) String htmx, Model model) {
+        treinoService.validarHorario(request, resultado);
+        if (!resultado.hasErrors()) {
+            treinoService.mudarHorario(id, request);
+        }
+        if (htmx != null) {
+            return respostaHorario(model, id);
+        }
+        return resultado.hasErrors() ? pagina(model, id) : "redirect:/treinos/" + id + "/editar";
+    }
+
+    @PostMapping("/treinos/{id}/concluir-edicao")
+    public String concluirEdicao(@PathVariable Long id, @Valid @ModelAttribute("edicao") ConcluirEdicaoRequest request,
+                                 BindingResult resultado, Model model) {
+        if (resultado.hasErrors()) {
+            return pagina(model, id);
+        }
+        if (!treinoService.resumo(id).temSeries()) {
+            return "redirect:/treinos/" + id + "/finalizar";
+        }
+        treinoService.concluirEdicao(id, request);
         return "redirect:/treinos/" + id;
     }
 
@@ -191,8 +220,22 @@ public class TreinoController {
     }
 
     private String pagina(Model model, Long id) {
-        model.addAttribute("treino", treinoService.detalhe(id));
+        TreinoResponse treino = treinoService.detalhe(id);
+        model.addAttribute("treino", treino);
+        if (treino.emEdicao() && !model.containsAttribute("form")) {
+            model.addAttribute("form", treinoService.formulario(id));
+        }
+        if (treino.emEdicao() && !model.containsAttribute("edicao")) {
+            model.addAttribute("edicao", treinoService.edicao(id));
+        }
+        model.addAttribute("hoje", LocalDate.now(ResumoTreinoResponse.FUSO));
         return "treinos/andamento";
+    }
+
+    private String respostaHorario(Model model, Long treinoId) {
+        model.addAttribute("treino", treinoService.detalhe(treinoId));
+        model.addAttribute("hoje", LocalDate.now(ResumoTreinoResponse.FUSO));
+        return "treinos/andamento :: horario";
     }
 
     private String paginaResumo(Model model, Long id) {

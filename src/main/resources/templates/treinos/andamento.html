@@ -6,7 +6,7 @@
 </head>
 <body>
 <main class="treino">
-    <header class="treino-topo">
+    <header class="treino-topo" th:classappend="${treino.emEdicao} ? 'treino-topo-edicao'">
         <div class="treino-info">
             <h1 class="h2 mb-0" th:text="${treino.nome}">Push A</h1>
             <div class="etiquetas">
@@ -14,23 +14,17 @@
                     <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
                     <span th:text="|${treino.minutos} min|">35 min</span>
                 </span>
-                <a th:if="${treino.emEdicao}" class="etiqueta etiqueta-link"
-                   th:href="@{/treinos/{id}/finalizar(id=${treino.id})} + '#editar-data'" aria-label="Mudar a data do treino">
-                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
-                    <span th:text="${treino.data}">Ter, 8 de dez</span>
-                    <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
-                </a>
-                <a th:if="${treino.emEdicao and treino.horario != null}" class="etiqueta etiqueta-link"
-                   th:href="@{/treinos/{id}/finalizar(id=${treino.id})} + '#editar-horario'" aria-label="Mudar o horário do treino">
-                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
-                    <span th:text="${treino.horario}">19:42 – 20:37</span>
-                    <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
-                </a>
+                <th:block th:if="${treino.emEdicao}">
+                    <form th:replace="~{this :: horario}"></form>
+                </th:block>
                 <span th:replace="~{this :: contador(false)}"></span>
             </div>
         </div>
-        <a th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary"
-           th:text="${treino.emEdicao} ? 'Concluir edição' : 'Finalizar'">Finalizar</a>
+        <a th:unless="${treino.emEdicao}" th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary">Finalizar</a>
+        <form th:if="${treino.emEdicao}" id="concluir-edicao" class="treino-concluir" method="post"
+              th:action="@{/treinos/{id}/concluir-edicao(id=${treino.id})}">
+            <button type="submit" class="btn btn-primary">Concluir edição</button>
+        </form>
     </header>
 
     <div class="treino-conteudo">
@@ -46,6 +40,13 @@
                 <button type="submit" class="btn btn-fantasma text-danger"
                         onclick="return confirm('Descartar este treino? As séries registradas nele serão apagadas.')">Descartar treino</button>
             </form>
+        </div>
+
+        <div th:if="${treino.emEdicao}" th:object="${edicao}">
+            <label class="form-label" for="notas">Notas (opcional)</label>
+            <textarea class="form-control campo-notas campo-notas-treino" th:field="*{notas}" th:errorclass="is-invalid"
+                      form="concluir-edicao" rows="3" maxlength="2000" placeholder="Como foi o treino?"></textarea>
+            <div th:if="${#fields.hasErrors('notas')}" class="invalid-feedback" th:errors="*{notas}">Use até 2.000 caracteres.</div>
         </div>
     </div>
 
@@ -95,7 +96,56 @@
     <script th:src="@{/js/treino.js}" defer></script>
     <script th:src="@{/js/arrastar.js}" defer></script>
     <script th:unless="${treino.emEdicao}" th:src="@{/js/descanso.js}" defer></script>
+    <script th:if="${treino.emEdicao}" th:src="@{/js/linhas-editaveis.js}" defer></script>
 </main>
+
+<form th:fragment="horario" id="horario-treino" class="horario-treino" method="post" th:object="${form}" novalidate
+      th:action="@{/treinos/{id}/horario(id=${treino.id})}" th:hx-post="@{/treinos/{id}/horario(id=${treino.id})}"
+      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button">
+    <details class="etiqueta-editavel" id="editar-data" th:open="${#fields.hasErrors('data')}">
+        <summary class="etiqueta">
+            <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
+            <span class="visually-hidden">Data do treino:</span>
+            <span th:text="${treino.data}">Ter, 8 de dez</span>
+            <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+        </summary>
+        <div class="painel-baixo" role="group" aria-label="Data do treino">
+            <div>
+                <label class="form-label" for="data">Data</label>
+                <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
+                       th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
+                <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-auto">Pronto</button>
+        </div>
+    </details>
+    <details class="etiqueta-editavel" id="editar-horario"
+             th:open="${#fields.hasErrors('inicio') or #fields.hasErrors('fim')}">
+        <summary class="etiqueta">
+            <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+            <span class="visually-hidden">Horário do treino:</span>
+            <span th:text="${treino.horario}">19:42 – 20:37</span>
+            <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
+        </summary>
+        <div class="painel-baixo" role="group" aria-label="Horário do treino">
+            <div class="campos-horario">
+                <div>
+                    <label class="form-label" for="inicio">Início</label>
+                    <input type="time" class="form-control" th:field="*{inicio}" th:errorclass="is-invalid"
+                           th:attr="aria-describedby=${#fields.hasErrors('inicio')} ? 'inicio-erro'">
+                    <div th:if="${#fields.hasErrors('inicio')}" class="invalid-feedback" id="inicio-erro" th:errors="*{inicio}">Informe o início.</div>
+                </div>
+                <div>
+                    <label class="form-label" for="fim">Fim</label>
+                    <input type="time" class="form-control" th:field="*{fim}" th:errorclass="is-invalid"
+                           th:attr="aria-describedby=${#fields.hasErrors('fim')} ? 'fim-erro'">
+                    <div th:if="${#fields.hasErrors('fim')}" class="invalid-feedback" id="fim-erro" th:errors="*{fim}">O fim não pode ser antes do início.</div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-auto">Pronto</button>
+        </div>
+    </details>
+</form>
 
 <th:block th:fragment="resposta-lista">
     <div th:replace="~{this :: lista(false)}"></div>
@@ -114,7 +164,7 @@
 
 <span th:fragment="contador(oob)" id="contador-series" class="contador-series"
       th:attr="hx-swap-oob=${oob} ? 'true'">
-    <span th:if="${treino.totalDeSeries() > 0}" class="etiqueta etiqueta-series">
+    <span th:if="${!treino.emEdicao and treino.totalDeSeries() > 0}" class="etiqueta etiqueta-series">
         <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
         <span th:text="|${treino.seriesConcluidas()} de ${treino.totalDeSeries()} ${treino.totalDeSeries() == 1 ? 'série' : 'séries'}|">1 de 6 séries</span>
     </span>

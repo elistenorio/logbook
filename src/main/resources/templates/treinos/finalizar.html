@@ -18,8 +18,6 @@
     <form th:if="${resumo.temSeries()}" method="post" class="resumo-conteudo" th:object="${form}" novalidate
           th:action="@{/treinos/{id}/finalizar(id=${resumo.id})}">
         <section class="resumo-destaque">
-            <img th:src="@{/img/ilustracao-resumo.svg}" src="/img/ilustracao-resumo.svg" class="resumo-ilustracao"
-                 width="188" height="151" alt="">
             <h2 th:unless="${emEdicao}" class="texto-display mb-0">Mandou bem<br>no <span class="text-primary" th:text="|${resumo.nome}!|">Push A!</span></h2>
             <h2 th:if="${emEdicao}" class="texto-display mb-0">Revise o<br><span class="text-primary" th:text="${resumo.nome}">Push A</span></h2>
         </section>

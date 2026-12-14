@@ -21,8 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.Errors;
 import org.springframework.web.server.ResponseStatusException;
 
+import io.github.elistenorio.logbook.dto.ConcluirEdicaoRequest;
 import io.github.elistenorio.logbook.dto.FinalizarRequest;
 import io.github.elistenorio.logbook.dto.HistoricoResponse;
+import io.github.elistenorio.logbook.dto.HorarioRequest;
 import io.github.elistenorio.logbook.dto.ResumoTreinoResponse;
 import io.github.elistenorio.logbook.dto.SerieRequest;
 import io.github.elistenorio.logbook.dto.TreinoResponse;
@@ -250,7 +252,7 @@ public class TreinoService {
         return formulario;
     }
 
-    public void validarHorario(FinalizarRequest request, Errors erros) {
+    public void validarHorario(HorarioRequest request, Errors erros) {
         if (erros.hasFieldErrors("data") || erros.hasFieldErrors("inicio") || erros.hasFieldErrors("fim")) {
             return;
         }
@@ -266,9 +268,26 @@ public class TreinoService {
         return ResumoTreinoResponse.de(treino, treino.getFinalizadoEm());
     }
 
+    public ConcluirEdicaoRequest edicao(Long id) {
+        return ConcluirEdicaoRequest.de(buscar(id));
+    }
+
     @Transactional
     public void finalizar(Long id, FinalizarRequest request) {
         Treino treino = buscar(id);
+        tirarSeriesNaoConcluidas(treino);
+        treino.setNotas(limparNotas(request.getNotas()));
+        mudarHorario(treino, request);
+    }
+
+    @Transactional
+    public void concluirEdicao(Long id, ConcluirEdicaoRequest request) {
+        Treino treino = buscarFinalizado(id);
+        tirarSeriesNaoConcluidas(treino);
+        treino.setNotas(limparNotas(request.getNotas()));
+    }
+
+    private static void tirarSeriesNaoConcluidas(Treino treino) {
         List<TreinoExercicio> itens = treino.getExercicios();
         for (TreinoExercicio item : itens) {
             item.getSeries().removeIf(serie -> !serie.isConcluida());
@@ -283,8 +302,18 @@ public class TreinoService {
         for (int i = 0; i < itens.size(); i++) {
             itens.get(i).setOrdem(i + 1);
         }
-        String notas = request.getNotas();
-        treino.setNotas(notas == null || notas.isBlank() ? null : notas.strip());
+    }
+
+    private static String limparNotas(String notas) {
+        return notas == null || notas.isBlank() ? null : notas.strip();
+    }
+
+    @Transactional
+    public void mudarHorario(Long id, HorarioRequest request) {
+        mudarHorario(buscarFinalizado(id), request);
+    }
+
+    private static void mudarHorario(Treino treino, HorarioRequest request) {
         treino.setIniciadoEm(momento(request.getData(), request.getInicio()));
         treino.setFinalizadoEm(momento(request.getData(), request.getFim()));
     }

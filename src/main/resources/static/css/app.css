@@ -932,7 +932,8 @@ textarea.campo-notas {
 }
 
 .menu-acoes[open] > summary::before,
-.linha-editavel[open] > summary::before {
+.linha-editavel[open] > summary::before,
+.etiqueta-editavel[open] > summary::before {
     content: "";
     position: fixed;
     inset: 0;
@@ -1354,17 +1355,46 @@ textarea.campo-notas {
     color: var(--bs-danger);
 }
 
-.etiqueta-link {
-    color: var(--bs-body-color);
-    text-decoration: none;
+.treino-topo-edicao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--lb-espaco-2) var(--lb-espaco-3);
 }
 
-.etiqueta-link:hover {
-    color: var(--bs-body-color);
+.treino-topo-edicao .treino-info,
+.horario-treino {
+    display: contents;
 }
 
-.etiqueta-link .icone:last-child {
+.treino-concluir {
+    grid-area: 1 / 2;
+    margin: 0;
+}
+
+.treino-topo-edicao .etiquetas {
+    grid-column: 1 / -1;
+}
+
+.etiqueta-editavel > summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.etiqueta-editavel > summary::-webkit-details-marker {
+    display: none;
+}
+
+.etiqueta-editavel > summary:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.etiqueta-editavel > summary .icone:last-child {
     margin-left: -2px;
+}
+
+.etiqueta-editavel:has(.is-invalid) > summary {
+    box-shadow: inset 0 0 0 1px var(--bs-danger);
 }
 
 .serie:not(.editada) .serie-salvar,
@@ -1717,10 +1747,8 @@ textarea.campo-notas {
     text-align: center;
 }
 
-.resumo-ilustracao {
-    width: 132px;
-    height: auto;
-    margin-bottom: -22px;
+.resumo-destaque {
+    padding-top: var(--lb-espaco-6);
 }
 
 .resumo-vazio {
