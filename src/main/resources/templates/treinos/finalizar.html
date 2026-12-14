@@ -69,6 +69,8 @@
             <dl th:replace="~{fragments/treino :: numeros(${resumo})}"></dl>
         </div>
 
+        <dl th:replace="~{fragments/treino :: numeros(${resumo})}"></dl>
+
         <div>
             <label class="form-label" for="notas">Notas (opcional)</label>
             <textarea class="form-control campo-notas campo-notas-treino" th:field="*{notas}" th:errorclass="is-invalid" rows="3"

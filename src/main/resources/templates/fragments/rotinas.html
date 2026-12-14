@@ -11,7 +11,8 @@
             <span th:text="${rotina.haQuantoTempo()}">há 8 dias</span>
         </span>
     </a>
-    <form th:action="@{/treinos}" method="post" class="m-0">
+    <form th:unless="${rotinaEmAndamento != null and rotinaEmAndamento == rotina.id}"
+          th:action="@{/treinos}" method="post" class="m-0">
         <input type="hidden" name="rotinaId" th:value="${rotina.id}">
         <button type="submit" class="btn btn-secondary">Iniciar</button>
     </form>

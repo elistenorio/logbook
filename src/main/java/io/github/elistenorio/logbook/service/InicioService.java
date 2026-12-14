@@ -29,7 +29,8 @@ public class InicioService {
                 .map(treino -> {
                     ResumoTreinoResponse resumo = ResumoTreinoResponse.de(treino, Instant.now());
                     String tempo = "Iniciado às " + resumo.inicio().format(HORA) + " · " + resumo.duracao();
-                    return new InicioResponse.EmAndamento(treino.getId(), treino.getNome(), tempo);
+                    Long rotinaId = treino.getRotina() == null ? null : treino.getRotina().getId();
+                    return new InicioResponse.EmAndamento(treino.getId(), treino.getNome(), tempo, rotinaId);
                 })
                 .orElse(null);
         List<RotinaResponse> rotinas = rotinaService.listar();
