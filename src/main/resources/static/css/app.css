@@ -41,6 +41,7 @@
     --lb-borda-forte: #333333;
 
     --lb-acao-primaria: #FFFFFF;
+    --lb-fundo-sobreposicao: rgb(0 0 0 / 60%);
 }
 
 :root {
@@ -331,6 +332,10 @@ h3, .h3 {
     border-color: var(--bs-primary);
 }
 
+.campo-pilula.is-invalid {
+    border-color: var(--bs-danger);
+}
+
 .campo-pilula input {
     flex: 1;
     min-width: 0;
@@ -404,7 +409,7 @@ h3, .h3 {
     min-height: 100vh;
     min-height: 100dvh;
     margin: 0 auto;
-    padding: 56px var(--lb-espaco-6) calc(var(--lb-espaco-10) + env(safe-area-inset-bottom));
+    padding: 56px var(--lb-espaco-4) calc(var(--lb-espaco-10) + env(safe-area-inset-bottom));
 }
 
 .login-ilustracao {
@@ -496,7 +501,7 @@ h3, .h3 {
 }
 
 .pagina-detalhe {
-    gap: var(--lb-espaco-2);
+    gap: var(--lb-espaco-4);
     padding-bottom: calc(var(--lb-espaco-8) + env(safe-area-inset-bottom));
 }
 
@@ -522,6 +527,16 @@ h3, .h3 {
     flex-direction: column;
     align-items: center;
     gap: var(--lb-espaco-2);
+}
+
+.texto-secao {
+    margin: var(--lb-espaco-2) 0 0;
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
 }
 
 .campo-ajuda {
@@ -848,7 +863,18 @@ textarea.campo-notas {
     flex-direction: column;
     align-items: center;
     gap: var(--lb-espaco-1);
+    width: 72px;
     margin: 0;
+}
+
+.meta:nth-child(2) {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+.meta:nth-child(3) {
+    width: 88px;
 }
 
 .meta-rotulo {
@@ -859,11 +885,17 @@ textarea.campo-notas {
     display: flex;
     align-items: center;
     gap: var(--lb-espaco-2);
+    width: 100%;
     color: var(--bs-tertiary-color);
 }
 
+.meta-campos .campo-meta {
+    flex: 1;
+    min-width: 0;
+}
+
 .campo-meta {
-    width: 56px;
+    width: 100%;
     height: var(--lb-controle-md);
     min-height: var(--lb-controle-md);
     padding: 0;
@@ -883,10 +915,6 @@ textarea.campo-notas {
     padding: 0;
 }
 
-.campo-meta-largo {
-    width: 64px;
-}
-
 .menu-acoes {
     position: relative;
 }
@@ -903,37 +931,77 @@ textarea.campo-notas {
     background-color: var(--bs-tertiary-bg);
 }
 
+.menu-acoes[open] > summary::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    cursor: default;
+    background-color: var(--lb-fundo-sobreposicao);
+}
+
 .menu-acoes-lista {
-    position: absolute;
-    top: calc(100% + var(--lb-espaco-1));
-    right: 0;
-    z-index: 10;
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 1050;
     display: flex;
     flex-direction: column;
-    width: 184px;
-    padding: 6px;
+    gap: var(--lb-espaco-2);
+    width: 100%;
+    max-width: 480px;
+    min-height: 33.333dvh;
+    padding: var(--lb-espaco-3) var(--lb-espaco-4) calc(var(--lb-espaco-8) + env(safe-area-inset-bottom));
+    text-align: left;
     background-color: var(--bs-tertiary-bg);
-    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg) var(--bs-border-radius-lg) 0 0;
+    transform: translateX(-50%);
+}
+
+.menu-acoes-lista::before {
+    content: "";
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    margin-bottom: var(--lb-espaco-1);
+    background-color: var(--lb-borda-forte);
+    border-radius: 2px;
+}
+
+.menu-acoes-cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: var(--lb-espaco-2);
+}
+
+.menu-acoes-opcoes {
+    overflow: hidden;
+    background-color: var(--lb-fundo-pressionado);
     border-radius: var(--bs-border-radius);
+}
+
+.menu-acoes-opcoes > * + * {
+    border-top: 1px solid var(--lb-borda-forte);
 }
 
 .menu-acoes-item {
     display: flex;
     align-items: center;
     gap: var(--lb-espaco-3);
-    min-height: var(--lb-controle-md);
-    padding: 0 var(--lb-espaco-3);
+    width: 100%;
+    min-height: var(--lb-controle-lg);
+    padding: 0 var(--lb-espaco-4);
     font-size: 1rem;
     line-height: 1.5rem;
     color: var(--bs-body-color);
     text-align: left;
     background: none;
     border: 0;
-    border-radius: var(--bs-border-radius-sm);
 }
 
 .menu-acoes-item:not(:disabled):hover {
-    background-color: var(--lb-fundo-pressionado);
+    background-color: var(--lb-borda-forte);
 }
 
 .menu-acoes-item:disabled {
@@ -962,12 +1030,10 @@ textarea.campo-notas {
     scroll-margin-top: var(--lb-espaco-4);
 }
 
-.item-exercicio.adicionado .item-exercicio-info {
-    opacity: 0.5;
-}
-
 .item-acao-adicionado {
     color: var(--bs-primary);
+    background-color: var(--bs-tertiary-bg);
+    border-radius: var(--bs-border-radius-pill);
 }
 
 .treino {
@@ -1022,7 +1088,7 @@ textarea.campo-notas {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-4);
-    padding: var(--lb-espaco-4) var(--lb-espaco-4) calc(40px + env(safe-area-inset-bottom));
+    padding: var(--lb-espaco-6) var(--lb-espaco-4) calc(40px + env(safe-area-inset-bottom));
 }
 
 .exercicio-treino {
@@ -1031,6 +1097,8 @@ textarea.campo-notas {
     gap: var(--lb-espaco-3);
     padding: var(--lb-espaco-4) var(--lb-espaco-3) var(--lb-espaco-3);
     scroll-margin-top: var(--lb-espaco-2);
+    background-color: var(--bs-secondary-bg);
+    border-radius: var(--bs-border-radius-lg);
 }
 
 .exercicio-treino-topo {
@@ -1058,7 +1126,7 @@ textarea.campo-notas {
 }
 
 .painel::backdrop {
-    background-color: rgb(0 0 0 / 60%);
+    background-color: var(--lb-fundo-sobreposicao);
 }
 
 .contador-series,
@@ -1110,15 +1178,13 @@ textarea.campo-notas {
 
 .serie-colunas {
     margin-bottom: var(--lb-espaco-2);
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
     text-align: center;
 }
 
 .serie {
     flex-wrap: wrap;
     margin: 0;
-    padding-top: var(--lb-espaco-1);
-    padding-bottom: var(--lb-espaco-1);
     border-radius: var(--bs-border-radius);
 }
 
@@ -1168,8 +1234,25 @@ textarea.campo-notas {
 }
 
 .serie-acao {
-    width: var(--lb-controle-md);
+    width: 36px;
     flex-shrink: 0;
+}
+
+.serie .serie-acao {
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+}
+
+.serie .serie-acao::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+}
+
+.serie .serie-acao .icone {
+    width: 18px;
+    height: 18px;
 }
 
 .campo-serie {
@@ -1385,13 +1468,25 @@ textarea.campo-notas {
 .timer-descanso-fim {
     display: none;
     align-items: center;
-    gap: var(--lb-espaco-2);
+    gap: var(--lb-espaco-3);
     min-height: 56px;
-    padding: 0 var(--lb-espaco-5);
-    font-weight: 600;
-    color: var(--lb-texto-inverso);
-    background-color: var(--bs-primary);
+    padding: 0 var(--lb-espaco-5) 0 var(--lb-espaco-2);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--bs-body-color);
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
     border-radius: var(--bs-border-radius-pill);
+}
+
+.timer-descanso-fim .icone {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    color: var(--bs-primary);
+    border: 3px solid var(--bs-primary);
+    border-radius: 50%;
 }
 
 .timer-descanso.terminou .timer-descanso-bolinha,
@@ -1407,11 +1502,6 @@ textarea.campo-notas {
     .timer-descanso-progresso {
         transition: none;
     }
-}
-
-.menu-acoes-largo {
-    width: max-content;
-    min-width: 184px;
 }
 
 .menu-acoes-lista form {
@@ -1441,9 +1531,9 @@ textarea.campo-notas {
 }
 
 .resumo-ilustracao {
-    width: 188px;
+    width: 132px;
     height: auto;
-    margin-bottom: -31px;
+    margin-bottom: -22px;
 }
 
 .resumo-vazio {
@@ -1461,37 +1551,27 @@ textarea.campo-notas-treino {
     min-height: 112px;
 }
 
-.metricas {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--lb-espaco-3);
+.linhas-info {
+    margin: 0;
 }
 
-.metrica {
+.linhas-info > div {
     display: flex;
-    flex-direction: column;
-    gap: var(--lb-espaco-1);
-    min-width: 0;
-    padding: var(--lb-espaco-4);
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lb-espaco-3);
+    min-height: 48px;
+    border-bottom: 1px solid var(--bs-border-color);
 }
 
-.metrica-valor {
-    overflow: hidden;
-    font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 2.125rem;
-    letter-spacing: -0.015em;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.metrica-rotulo {
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
+.linhas-info dt {
+    font-weight: 400;
     color: var(--bs-secondary-color);
+}
+
+.linhas-info dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .treino-feito-conteudo {
@@ -1502,74 +1582,80 @@ textarea.campo-notas-treino {
 
 .treino-feito-numeros {
     display: flex;
+    gap: var(--lb-espaco-8);
+    margin: 0;
+}
+
+.treino-feito-numeros > div {
+    display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-4);
+    gap: 2px;
+}
+
+.treino-feito-numeros dt {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    font-weight: 400;
+    color: var(--bs-secondary-color);
+}
+
+.treino-feito-numeros dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 .treino-feito-notas {
-    display: flex;
-    flex-direction: column;
-    gap: var(--lb-espaco-2);
-}
-
-.caixa-notas {
-    padding: var(--lb-espaco-3) var(--lb-espaco-4);
     white-space: pre-line;
     overflow-wrap: anywhere;
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius);
+}
+
+.treino-feito-divisoria {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--bs-border-color);
+    opacity: 1;
 }
 
 .treino-feito-exercicios {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-3);
+    gap: 28px;
 }
 
-.cartao-exercicio-feito {
+.exercicio-feito {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-3);
-    padding: var(--lb-espaco-4);
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
-}
-
-.cartao-exercicio-feito-nome {
-    display: flex;
     gap: var(--lb-espaco-2);
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.5rem;
-    letter-spacing: 0;
 }
 
-.cartao-exercicio-feito-numero {
-    color: var(--bs-secondary-color);
-}
-
-.series-feitas {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--lb-espaco-2);
+.tabela-series {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.series-feitas-largas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.tabela-series li {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-4);
+    min-height: 40px;
+    padding: 0 var(--lb-espaco-3);
+    font-variant-numeric: tabular-nums;
+    border-radius: var(--bs-border-radius);
 }
 
-.pilula-serie {
-    overflow: hidden;
-    padding: var(--lb-espaco-1) var(--lb-espaco-3);
-    line-height: 1.5rem;
-    text-align: center;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    background-color: var(--bs-tertiary-bg);
-    border-radius: var(--bs-border-radius-pill);
+.tabela-series .tabela-series-colunas {
+    min-height: 28px;
+    color: var(--bs-secondary-color);
+}
+
+.tabela-series-numero {
+    width: 40px;
+    flex-shrink: 0;
+    color: var(--bs-secondary-color);
 }
 
 .historico {
@@ -1700,13 +1786,19 @@ textarea.campo-notas-treino {
 
 .corpo-periodos {
     display: flex;
-    gap: var(--lb-espaco-2);
+    gap: var(--lb-espaco-1);
     overflow-x: auto;
     scrollbar-width: none;
 }
 
 .corpo-periodos::-webkit-scrollbar {
     display: none;
+}
+
+.corpo-periodos .chip {
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--lb-espaco-2);
 }
 
 .corpo-grafico-area {
@@ -1818,11 +1910,20 @@ textarea.campo-notas-treino {
     gap: var(--lb-espaco-2);
 }
 
+.inicio-topo .etiqueta {
+    padding-left: 0;
+    background: none;
+}
+
 .inicio-conta {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: var(--lb-espaco-2);
+}
+
+.inicio-conta .btn-fantasma {
+    --bs-btn-color: var(--bs-secondary-color);
 }
 
 .campos-ajustes {
@@ -2002,6 +2103,7 @@ textarea.campo-notas-treino {
     border: 1px solid var(--bs-border-color);
     border-radius: var(--bs-border-radius-pill);
     transform: translateX(-50%);
+    width: min(330px, calc(100% - 2 * var(--lb-espaco-4)));
 }
 
 .navegacao-item {
@@ -2021,6 +2123,7 @@ textarea.campo-notas-treino {
 }
 
 .navegacao-item.ativo {
+    flex: 1;
     padding: 0 var(--lb-espaco-4);
     font-size: 0.875rem;
     line-height: 1.25rem;

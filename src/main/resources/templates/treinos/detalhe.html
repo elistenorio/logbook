@@ -15,33 +15,40 @@
     </header>
 
     <div class="treino-feito-conteudo">
-        <section class="treino-feito-numeros">
-            <div class="etiquetas">
-                <span class="etiqueta">
-                    <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
-                    <span th:text="${treino.data()}">Terça, 8 de dezembro</span>
-                </span>
-                <span class="etiqueta">
-                    <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
-                    <span th:text="${treino.horario()}">19:42 – 20:37</span>
-                </span>
-            </div>
-            <div th:replace="~{fragments/treino :: metricas(${treino}, 'Séries')}"></div>
-        </section>
+        <p class="texto-legenda text-body-secondary mb-0" th:text="|${treino.data()} · ${treino.horario()}|">Terça, 8 de dezembro · 19:42 – 20:37</p>
 
-        <section th:if="${treino.notas}" class="treino-feito-notas" aria-labelledby="titulo-notas">
-            <h2 id="titulo-notas" class="texto-rotulo text-body-secondary mb-0">Notas</h2>
-            <p class="caixa-notas mb-0" th:text="${treino.notas}">Ombro direito incomodou no supino.</p>
-        </section>
+        <dl class="treino-feito-numeros">
+            <div>
+                <dt>Duração</dt>
+                <dd th:text="${treino.duracao()}">55 min</dd>
+            </div>
+            <div>
+                <dt>Séries</dt>
+                <dd th:text="${treino.seriesConcluidas()}">11</dd>
+            </div>
+            <div>
+                <dt>Volume</dt>
+                <dd th:text="${treino.volume()}">3.834 kg</dd>
+            </div>
+        </dl>
+
+        <p th:if="${treino.notas}" class="treino-feito-notas mb-0" th:text="${treino.notas}">Ombro direito incomodou no supino.</p>
+
+        <hr class="treino-feito-divisoria">
 
         <section class="treino-feito-exercicios" aria-label="Exercícios">
-            <article th:each="exercicio : ${treino.exercicios}" class="cartao-exercicio-feito">
-                <h2 class="cartao-exercicio-feito-nome mb-0">
-                    <span class="cartao-exercicio-feito-numero" th:text="${exercicio.numero}">1</span>
-                    <span th:text="${exercicio.nome}">Supino reto (barra)</span>
-                </h2>
-                <ol class="series-feitas" th:classappend="${exercicio.porDistancia} ? 'series-feitas-largas'">
-                    <li th:each="serie : ${exercicio.series}" class="pilula-serie" th:text="${serie}">80 × 10</li>
+            <article th:each="exercicio : ${treino.exercicios}" class="exercicio-feito"
+                     th:aria-labelledby="|exercicio-feito-${exercicio.numero}|">
+                <h2 class="h3 mb-0" th:id="|exercicio-feito-${exercicio.numero}|" th:text="${exercicio.nome}">Supino reto (barra)</h2>
+                <ol class="tabela-series">
+                    <li class="tabela-series-colunas texto-micro" aria-hidden="true">
+                        <span class="tabela-series-numero">#</span>
+                        <span th:text="${exercicio.porDistancia} ? 'km · min' : 'kg × reps'">kg × reps</span>
+                    </li>
+                    <li th:each="serie, estado : ${exercicio.series}">
+                        <span class="tabela-series-numero" th:text="${estado.count}">1</span>
+                        <span th:text="${serie}">80 × 10</span>
+                    </li>
                 </ol>
             </article>
         </section>

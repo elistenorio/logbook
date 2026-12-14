@@ -15,7 +15,7 @@
     <form class="login-formulario" th:action="@{/login}" method="post">
         <div class="login-dados">
             <div class="login-campos">
-                <label class="campo-pilula campo-pilula-lg">
+                <label class="campo-pilula campo-pilula-lg" th:classappend="${param.error} ? 'is-invalid'">
                     <span class="campo-circulo">
                         <svg th:replace="~{fragments/icone :: icone('user')}"></svg>
                     </span>
@@ -23,7 +23,7 @@
                     <input type="text" name="username" placeholder="Usuário" autocomplete="username"
                            autocapitalize="none" spellcheck="false" required>
                 </label>
-                <label class="campo-pilula campo-pilula-lg">
+                <label class="campo-pilula campo-pilula-lg" th:classappend="${param.error} ? 'is-invalid'">
                     <span class="campo-circulo">
                         <svg th:replace="~{fragments/icone :: icone('lock')}"></svg>
                     </span>

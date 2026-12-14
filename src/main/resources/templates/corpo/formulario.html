@@ -23,6 +23,7 @@
             <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
                    th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
             <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
+            <p th:if="${dataOriginal == null}" class="campo-ajuda mb-0">Se já houver registro nesse dia, ele é atualizado.</p>
         </div>
 
         <div class="campos-medidas">
@@ -37,7 +38,7 @@
                 Medidas em cm
             </summary>
             <fieldset>
-                <legend class="form-label">Medidas (cm)</legend>
+                <legend class="texto-secao mb-3">Medidas (cm)</legend>
                 <div class="campos-medidas">
                     <th:block th:each="tipo : ${emCm}">
                         <div th:replace="~{this :: campo(${tipo})}"></div>
@@ -46,7 +47,6 @@
             </fieldset>
         </details>
 
-        <p th:if="${dataOriginal == null}" class="campo-ajuda mt-0">Se já houver registro nesse dia, ele é atualizado.</p>
 
         <div class="formulario-acoes">
             <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>
