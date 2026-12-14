@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+import io.github.elistenorio.logbook.entity.Exercicio;
 import io.github.elistenorio.logbook.entity.Serie;
 import io.github.elistenorio.logbook.entity.Treino;
 import io.github.elistenorio.logbook.entity.TreinoExercicio;
@@ -46,7 +47,7 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
                     }
                 }
             }
-            exercicios.add(new ExercicioFeito(exercicios.size() + 1, item.getNome(),
+            exercicios.add(new ExercicioFeito(exercicios.size() + 1, item.getNome(), detalhe(item),
                     item.getTipo() == TipoExercicio.DISTANCIA_TEMPO, concluidas.stream()
                     .map(serie -> TreinoResponse.Anterior.de(serie, item.getTipo(), pesoCorporal).texto())
                     .toList(), melhor(concluidas, item.getTipo())));
@@ -75,7 +76,20 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
         return valor == null ? 0 : valor;
     }
 
-    public record ExercicioFeito(int numero, String nome, boolean porDistancia, List<String> series, int melhor) {
+
+    /** "Peito · Barra"; só o músculo quando o equipamento é Outro; null se o exercício saiu do catálogo. */
+    private static String detalhe(TreinoExercicio item) {
+        Exercicio exercicio = item.getExercicio();
+        if (exercicio == null) {
+            return null;
+        }
+        String musculo = exercicio.getGrupoMuscular().getNome();
+        Equipamento equipamento = exercicio.getEquipamento();
+        return equipamento == null || equipamento == Equipamento.OUTRO ? musculo : musculo + " · " + equipamento.getNome();
+    }
+
+    public record ExercicioFeito(int numero, String nome, String detalhe, boolean porDistancia, List<String> series,
+                                 int melhor) {
     }
 
     public long seriesConcluidas() {

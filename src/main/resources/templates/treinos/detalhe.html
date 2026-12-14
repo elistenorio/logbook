@@ -39,7 +39,10 @@
         <section class="treino-feito-exercicios" aria-label="Exercícios">
             <article th:each="exercicio : ${treino.exercicios}" class="exercicio-feito"
                      th:aria-labelledby="|exercicio-feito-${exercicio.numero}|">
-                <h2 class="h3 mb-0" th:id="|exercicio-feito-${exercicio.numero}|" th:text="${exercicio.nome}">Supino reto (barra)</h2>
+                <div class="exercicio-feito-titulo">
+                    <h2 class="h3 mb-0" th:id="|exercicio-feito-${exercicio.numero}|" th:text="${exercicio.nome}">Supino reto (barra)</h2>
+                    <p th:if="${exercicio.detalhe}" class="texto-legenda text-body-secondary mb-0" th:text="${exercicio.detalhe}">Peito · Barra</p>
+                </div>
                 <ol class="tabela-series">
                     <li class="tabela-series-colunas texto-micro" aria-hidden="true">
                         <span class="tabela-series-numero">#</span>
