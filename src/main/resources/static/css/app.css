@@ -1303,8 +1303,65 @@ textarea.campo-notas {
     gap: 12px 16px;
 }
 
-.campos-horario .campo-data {
-    grid-column: 1 / -1;
+.painel-baixo {
+    gap: var(--lb-espaco-4);
+    cursor: auto;
+}
+
+.resumo-linhas {
+    display: flex;
+    flex-direction: column;
+}
+
+.linha-editavel > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-2);
+    min-height: 48px;
+    list-style: none;
+    cursor: pointer;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.linha-editavel > summary::-webkit-details-marker {
+    display: none;
+}
+
+.linha-editavel > summary:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+.linha-editavel-rotulo {
+    flex: 1;
+    color: var(--bs-secondary-color);
+}
+
+.linha-editavel-valor {
+    font-variant-numeric: tabular-nums;
+}
+
+.linha-editavel > summary .icone {
+    width: 18px;
+    height: 18px;
+    color: var(--bs-secondary-color);
+}
+
+.linha-editavel:has(.is-invalid) .linha-editavel-valor {
+    color: var(--bs-danger);
+}
+
+.etiqueta-link {
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+.etiqueta-link:hover {
+    color: var(--bs-body-color);
+}
+
+.etiqueta-link .icone:last-child {
+    margin-left: -2px;
 }
 
 .serie:not(.editada) .serie-salvar,

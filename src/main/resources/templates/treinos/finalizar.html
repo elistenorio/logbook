@@ -24,25 +24,49 @@
             <h2 th:if="${emEdicao}" class="texto-display mb-0">Revise o<br><span class="text-primary" th:text="${resumo.nome}">Push A</span></h2>
         </section>
 
-        <div class="campos-horario">
-            <div class="campo-data">
-                <label class="form-label" for="data">Data</label>
-                <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
-                       th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
-                <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
-            </div>
-            <div>
-                <label class="form-label" for="inicio">Início</label>
-                <input type="time" class="form-control" th:field="*{inicio}" th:errorclass="is-invalid"
-                       th:attr="aria-describedby=${#fields.hasErrors('inicio')} ? 'inicio-erro'">
-                <div th:if="${#fields.hasErrors('inicio')}" class="invalid-feedback" id="inicio-erro" th:errors="*{inicio}">Informe o início.</div>
-            </div>
-            <div>
-                <label class="form-label" for="fim">Fim</label>
-                <input type="time" class="form-control" th:field="*{fim}" th:errorclass="is-invalid"
-                       th:attr="aria-describedby=${#fields.hasErrors('fim')} ? 'fim-erro'">
-                <div th:if="${#fields.hasErrors('fim')}" class="invalid-feedback" id="fim-erro" th:errors="*{fim}">O fim não pode ser antes do início.</div>
-            </div>
+        <div class="resumo-linhas">
+            <details class="linha-editavel" id="editar-data" th:open="${#fields.hasErrors('data')}">
+                <summary>
+                    <span class="linha-editavel-rotulo">Data</span>
+                    <span class="linha-editavel-valor" data-valor-data th:text="*{dataCurta()}">Ter, 8 de dez</span>
+                    <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+                </summary>
+                <div class="painel-baixo" role="group" aria-label="Data do treino">
+                    <div>
+                        <label class="form-label" for="data">Data</label>
+                        <input type="date" class="form-control" th:field="*{data}" th:errorclass="is-invalid" th:max="${hoje}"
+                               th:attr="aria-describedby=${#fields.hasErrors('data')} ? 'data-erro'">
+                        <div th:if="${#fields.hasErrors('data')}" class="invalid-feedback" id="data-erro" th:errors="*{data}">Informe a data.</div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg w-100 mt-auto" data-fechar-linha>Pronto</button>
+                </div>
+            </details>
+            <details class="linha-editavel" id="editar-horario"
+                     th:open="${#fields.hasErrors('inicio') or #fields.hasErrors('fim')}">
+                <summary>
+                    <span class="linha-editavel-rotulo">Horário</span>
+                    <span class="linha-editavel-valor" data-valor-horario th:text="*{horario()}">19:42 – 20:37</span>
+                    <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+                </summary>
+                <div class="painel-baixo" role="group" aria-label="Horário do treino">
+                    <div class="campos-horario">
+                        <div>
+                            <label class="form-label" for="inicio">Início</label>
+                            <input type="time" class="form-control" th:field="*{inicio}" th:errorclass="is-invalid"
+                                   th:attr="aria-describedby=${#fields.hasErrors('inicio')} ? 'inicio-erro'">
+                            <div th:if="${#fields.hasErrors('inicio')}" class="invalid-feedback" id="inicio-erro" th:errors="*{inicio}">Informe o início.</div>
+                        </div>
+                        <div>
+                            <label class="form-label" for="fim">Fim</label>
+                            <input type="time" class="form-control" th:field="*{fim}" th:errorclass="is-invalid"
+                                   th:attr="aria-describedby=${#fields.hasErrors('fim')} ? 'fim-erro'">
+                            <div th:if="${#fields.hasErrors('fim')}" class="invalid-feedback" id="fim-erro" th:errors="*{fim}">O fim não pode ser antes do início.</div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-lg w-100 mt-auto" data-fechar-linha>Pronto</button>
+                </div>
+            </details>
+            <dl th:replace="~{fragments/treino :: numeros(${resumo})}"></dl>
         </div>
 
         <dl th:replace="~{fragments/treino :: numeros(${resumo})}"></dl>
@@ -89,6 +113,7 @@
             </form>
         </div>
     </th:block>
+    <script th:src="@{/js/linhas-editaveis.js}" defer></script>
 </main>
 </body>
 </html>
