@@ -30,7 +30,8 @@
 
         <section th:if="${!inicio.temRotinas or !#lists.isEmpty(inicio.rotinas)}" class="inicio-rotinas" aria-labelledby="rotinas-inicio">
             <h2 class="texto-rotulo text-body-secondary mb-0" id="rotinas-inicio">Rotinas</h2>
-            <div th:unless="${#lists.isEmpty(inicio.rotinas)}" class="lista-rotinas">
+            <div th:unless="${#lists.isEmpty(inicio.rotinas)}" class="lista-rotinas"
+                 th:with="rotinaEmAndamento=${inicio.emAndamento?.rotinaId}">
                 <th:block th:each="rotina : ${inicio.rotinas}">
                     <article th:replace="~{fragments/rotinas :: cartao(${rotina})}"></article>
                 </th:block>
