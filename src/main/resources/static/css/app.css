@@ -1834,6 +1834,21 @@ textarea.campo-notas-treino {
     border-radius: var(--bs-border-radius);
 }
 
+.tabela-series .tabela-series-melhor {
+    background-color: var(--bs-secondary-bg);
+}
+
+.selo-melhor {
+    margin-left: auto;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    color: var(--bs-primary);
+    background-color: var(--lb-fundo-concluido);
+    border-radius: var(--bs-border-radius-pill);
+}
+
 .tabela-series .tabela-series-colunas {
     min-height: 28px;
     color: var(--bs-secondary-color);

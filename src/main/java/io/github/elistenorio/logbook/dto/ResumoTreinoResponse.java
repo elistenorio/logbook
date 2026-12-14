@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -48,13 +49,33 @@ public record ResumoTreinoResponse(Long id, String nome, ZonedDateTime inicio, Z
             exercicios.add(new ExercicioFeito(exercicios.size() + 1, item.getNome(),
                     item.getTipo() == TipoExercicio.DISTANCIA_TEMPO, concluidas.stream()
                     .map(serie -> TreinoResponse.Anterior.de(serie, item.getTipo(), pesoCorporal).texto())
-                    .toList()));
+                    .toList(), melhor(concluidas, item.getTipo())));
         }
         return new ResumoTreinoResponse(treino.getId(), treino.getNome(), treino.getIniciadoEm().atZone(FUSO),
                 fim.atZone(FUSO), treino.getNotas(), volume, List.copyOf(exercicios));
     }
 
-    public record ExercicioFeito(int numero, String nome, boolean porDistancia, List<String> series) {
+    /** Posição da melhor série: maior peso e depois mais reps, ou maior distância e depois mais tempo; no empate, a primeira. */
+    private static int melhor(List<Serie> series, TipoExercicio tipo) {
+        Comparator<Serie> criterio = tipo == TipoExercicio.DISTANCIA_TEMPO
+                ? Comparator.<Serie>comparingInt(serie -> zeroSeNulo(serie.getDistanciaM()))
+                        .thenComparingInt(serie -> zeroSeNulo(serie.getDuracaoSeg()))
+                : Comparator.<Serie, BigDecimal>comparing(serie -> serie.getPeso() == null ? BigDecimal.ZERO : serie.getPeso())
+                        .thenComparingInt(serie -> zeroSeNulo(serie.getReps()));
+        int melhor = 0;
+        for (int i = 1; i < series.size(); i++) {
+            if (criterio.compare(series.get(i), series.get(melhor)) > 0) {
+                melhor = i;
+            }
+        }
+        return melhor;
+    }
+
+    private static int zeroSeNulo(Integer valor) {
+        return valor == null ? 0 : valor;
+    }
+
+    public record ExercicioFeito(int numero, String nome, boolean porDistancia, List<String> series, int melhor) {
     }
 
     public long seriesConcluidas() {
