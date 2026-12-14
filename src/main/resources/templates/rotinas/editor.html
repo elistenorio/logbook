@@ -5,7 +5,7 @@
     <title>Editar rotina · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe">
+<main class="pagina pagina-detalhe" data-reordenavel>
     <header class="cabecalho-pagina cabecalho-detalhe">
         <a th:href="@{/rotinas}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
@@ -69,20 +69,14 @@
                                            th:text="|${exercicio.grupoMuscular.nome} · ${exercicio.equipamento.nome}|">Peito · Barra</p>
                                     </div>
                                     <div class="menu-acoes-opcoes">
-                                    <button type="submit" class="menu-acoes-item" th:disabled="${estado.first}"
-                                            th:formaction="@{/rotinas/{id}/exercicios/{item}/mover(id=${rotinaId}, item=${item.id}, direcao='cima')}">
-                                        <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
-                                        Subir
-                                    </button>
-                                    <button type="submit" class="menu-acoes-item" th:disabled="${estado.last}"
-                                            th:formaction="@{/rotinas/{id}/exercicios/{item}/mover(id=${rotinaId}, item=${item.id}, direcao='baixo')}">
-                                        <svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg>
-                                        Descer
+                                    <button th:unless="${estado.size < 2}" type="button" class="menu-acoes-item" data-reordenar>
+                                        <svg th:replace="~{fragments/icone :: icone('grip-vertical')}"></svg>
+                                        Reordenar exercícios
                                     </button>
                                     <button type="submit" class="menu-acoes-item menu-acoes-perigo"
                                             th:formaction="@{/rotinas/{id}/exercicios/{item}/remover(id=${rotinaId}, item=${item.id})}">
                                         <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
-                                        Remover
+                                        Remover exercício
                                     </button>
                                     </div>
                                 </div>
@@ -122,7 +116,24 @@
                 </th:block>
             </div>
 
-            <button type="submit" name="acao" value="adicionar" class="btn btn-secondary btn-lg w-100">
+            <div th:if="*{exercicios.size() > 1}" class="reordenar">
+                <p class="texto-legenda text-body-secondary mb-0" id="ajuda-reordenar">Arraste para mudar a ordem. Solte para voltar aos exercícios.</p>
+                <ol class="reordenar-lista" aria-describedby="ajuda-reordenar">
+                    <li th:each="item : *{exercicios}" th:if="${exerciciosDaRotina.containsKey(item.id)}" th:data-id="${item.id}">
+                        <input type="hidden" name="ordem" th:value="${item.id}">
+                        <button type="button" class="reordenar-alca"
+                                th:aria-label="|Mover ${exerciciosDaRotina.get(item.id).nome}. Use as setas para cima e para baixo.|">
+                            <svg th:replace="~{fragments/icone :: icone('grip-vertical')}"></svg>
+                        </button>
+                        <span class="reordenar-nome" th:text="${exerciciosDaRotina.get(item.id).nome}">Supino reto (barra)</span>
+                    </li>
+                </ol>
+                <button type="button" class="btn btn-secondary w-100" data-sair-reordenar>Pronto</button>
+                <button type="submit" hidden data-salvar-ordem
+                        th:formaction="@{/rotinas/{id}/exercicios/ordem(id=${rotinaId})}"></button>
+            </div>
+
+            <button type="submit" name="acao" value="adicionar" class="btn btn-secondary btn-lg w-100 adicionar-exercicio-rotina">
                 <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
                 Adicionar exercício
             </button>
@@ -137,6 +148,8 @@
 
     <form id="excluir-rotina" class="d-none" method="post"
           th:action="@{/rotinas/{id}/excluir(id=${rotinaId})}"></form>
+
+    <script th:src="@{/js/arrastar.js}" defer></script>
 </main>
 </body>
 </html>

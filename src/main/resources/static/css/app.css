@@ -1457,13 +1457,16 @@ textarea.campo-notas {
     margin: 0;
 }
 
-.treino.reordenando .reordenar {
+.reordenando .reordenar {
     display: flex;
 }
 
 .treino.reordenando .exercicio-treino,
 .treino.reordenando .treino-acoes,
-.treino.reordenando .timer-descanso {
+.treino.reordenando .timer-descanso,
+.reordenando .lista-exercicios-rotina,
+.reordenando .adicionar-exercicio-rotina,
+.reordenando .formulario-acoes {
     display: none;
 }
 
