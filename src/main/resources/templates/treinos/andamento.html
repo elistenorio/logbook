@@ -65,9 +65,9 @@
                     <button type="button" class="btn btn-secondary" data-ajuste="15"
                             aria-label="Somar 15 segundos ao descanso">+15</button>
                 </div>
-                <button type="button" class="btn btn-primary" data-pular>Pular</button>
+                <button type="button" class="btn btn-secondary" data-pular>Pular</button>
             </div>
-            <button type="button" class="btn btn-fantasma btn-icone" data-recolher-timer aria-label="Recolher o timer de descanso">
+            <button type="button" class="btn btn-secondary btn-icone" data-recolher-timer aria-label="Recolher o timer de descanso">
                 <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
             </button>
         </div>
@@ -119,7 +119,7 @@
         </span>
         <div class="estado-vazio-textos">
             <p class="h3 mb-0">Nenhum exercício ainda</p>
-            <p class="mb-0 text-body-secondary">Toque em Adicionar exercício para escolher o primeiro.</p>
+            <p class="mb-0 text-body-secondary">Escolha o primeiro exercício para começar o treino.</p>
         </div>
     </div>
 
@@ -144,7 +144,12 @@
             <summary class="btn btn-fantasma btn-icone" th:aria-label="|Ações de ${exercicio.nome}|">
                 <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
             </summary>
-            <div class="menu-acoes-lista menu-acoes-largo">
+            <div class="menu-acoes-lista">
+                <div class="menu-acoes-cabecalho">
+                    <p class="h3 mb-0" th:text="${exercicio.nome}">Supino reto (barra)</p>
+                    <p th:if="${exercicio.meta}" class="texto-legenda text-body-secondary mb-0" th:text="${exercicio.meta}">8–12 reps · descanso 90 s</p>
+                </div>
+                <div class="menu-acoes-opcoes">
                 <form method="post" th:action="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
                       th:hx-post="@{/treinos/{id}/exercicios/{item}/mover(id=${treino.id}, item=${exercicio.id}, direcao='cima')}"
                       hx-target="#lista-exercicios" hx-swap="outerHTML" hx-disabled-elt="find button">
@@ -178,6 +183,7 @@
                         Remover exercício
                     </button>
                 </form>
+                </div>
             </div>
         </details>
     </div>

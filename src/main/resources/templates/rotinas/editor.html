@@ -42,7 +42,7 @@
         </div>
 
         <section class="secao-exercicios-rotina" aria-labelledby="exercicios-titulo">
-            <h2 class="form-label mb-0" id="exercicios-titulo">Exercícios</h2>
+            <h2 class="texto-secao" id="exercicios-titulo">Exercícios</h2>
 
             <p th:if="*{#lists.isEmpty(exercicios)}" class="text-body-secondary mb-0">Nenhum exercício ainda.</p>
 
@@ -63,6 +63,12 @@
                                     <svg th:replace="~{fragments/icone :: icone('ellipsis')}"></svg>
                                 </summary>
                                 <div class="menu-acoes-lista">
+                                    <div class="menu-acoes-cabecalho">
+                                        <p class="h3 mb-0" th:text="${exercicio.nome}">Supino reto (barra)</p>
+                                        <p class="texto-legenda text-body-secondary mb-0"
+                                           th:text="|${exercicio.grupoMuscular.nome} · ${exercicio.equipamento.nome}|">Peito · Barra</p>
+                                    </div>
+                                    <div class="menu-acoes-opcoes">
                                     <button type="submit" class="menu-acoes-item" th:disabled="${estado.first}"
                                             th:formaction="@{/rotinas/{id}/exercicios/{item}/mover(id=${rotinaId}, item=${item.id}, direcao='cima')}">
                                         <svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg>
@@ -78,18 +84,19 @@
                                         <svg th:replace="~{fragments/icone :: icone('trash')}"></svg>
                                         Remover
                                     </button>
+                                    </div>
                                 </div>
                             </details>
                         </div>
 
                         <div class="metas">
                             <label class="meta">
-                                <span class="texto-micro meta-rotulo">Séries</span>
+                                <span class="texto-legenda meta-rotulo">Séries</span>
                                 <input type="number" class="form-control campo-meta" inputmode="numeric" min="1" max="10"
                                        th:field="*{exercicios[__${i}__].seriesAlvo}" th:errorclass="is-invalid">
                             </label>
                             <div class="meta" role="group" th:aria-labelledby="|repeticoes-${i}|">
-                                <span class="texto-micro meta-rotulo" th:id="|repeticoes-${i}|">Repetições</span>
+                                <span class="texto-legenda meta-rotulo" th:id="|repeticoes-${i}|">Repetições</span>
                                 <div class="meta-campos">
                                     <input type="number" class="form-control campo-meta" inputmode="numeric" min="1" max="999"
                                            aria-label="Repetições mínimas"
@@ -101,8 +108,8 @@
                                 </div>
                             </div>
                             <label class="meta">
-                                <span class="texto-micro meta-rotulo">Descanso (s)</span>
-                                <input type="number" class="form-control campo-meta campo-meta-largo" inputmode="numeric"
+                                <span class="texto-legenda meta-rotulo">Descanso (s)</span>
+                                <input type="number" class="form-control campo-meta" inputmode="numeric"
                                        min="0" max="600" step="5"
                                        th:field="*{exercicios[__${i}__].descansoSeg}" th:errorclass="is-invalid">
                             </label>

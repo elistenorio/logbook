@@ -11,7 +11,8 @@
            class="btn btn-secondary btn-icone" th:aria-label="${emEdicao} ? 'Voltar à edição' : 'Voltar ao treino'">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
-        <h1 class="h2 flex-grow-1 mb-0" th:text="${emEdicao} ? 'Concluir edição' : 'Finalizar treino'">Finalizar treino</h1>
+        <h1 class="h2 flex-grow-1 mb-0"
+            th:text="${!resumo.temSeries() and !emEdicao} ? 'Treino sem séries' : (${emEdicao} ? 'Concluir edição' : 'Finalizar treino')">Finalizar treino</h1>
     </header>
 
     <form th:if="${resumo.temSeries()}" method="post" class="resumo-conteudo" th:object="${form}" novalidate
@@ -44,7 +45,7 @@
             </div>
         </div>
 
-        <div th:replace="~{fragments/treino :: metricas(${resumo}, 'Séries concluídas')}"></div>
+        <dl th:replace="~{fragments/treino :: numeros(${resumo})}"></dl>
 
         <div>
             <label class="form-label" for="notas">Notas (opcional)</label>
@@ -61,7 +62,7 @@
 
     <th:block th:unless="${resumo.temSeries()}">
         <section class="resumo-vazio">
-            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger">concluída.</span></h2>
+            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-body-secondary">concluída.</span></h2>
             <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para <span th:text="${emEdicao} ? 'salvar' : 'finalizar'">finalizar</span> o treino.</p>
             <div class="etiquetas justify-content-center">
                 <span class="etiqueta">
