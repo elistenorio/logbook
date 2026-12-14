@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -107,18 +108,17 @@ public class TreinoService {
     }
 
     @Transactional
-    public void mover(Long id, Long treinoExercicioId, boolean paraCima) {
+    public void reordenar(Long id, List<Long> ordem) {
         List<TreinoExercicio> itens = buscar(id).getExercicios();
-        int posicao = posicao(itens, treinoExercicioId);
-        int destino = paraCima ? posicao - 1 : posicao + 1;
-        if (posicao < 0 || destino < 0 || destino >= itens.size()) {
+        boolean mesmosItens = ordem != null && ordem.size() == itens.size()
+                && Set.copyOf(ordem).equals(itens.stream().map(TreinoExercicio::getId).collect(Collectors.toSet()));
+        if (!mesmosItens) {
             return;
         }
-        TreinoExercicio atual = itens.get(posicao);
-        TreinoExercicio vizinho = itens.get(destino);
-        Integer ordem = atual.getOrdem();
-        atual.setOrdem(vizinho.getOrdem());
-        vizinho.setOrdem(ordem);
+        for (TreinoExercicio item : itens) {
+            item.setOrdem(ordem.indexOf(item.getId()) + 1);
+        }
+        itens.sort(Comparator.comparing(TreinoExercicio::getOrdem));
     }
 
     @Transactional
@@ -409,15 +409,6 @@ public class TreinoService {
     private static LocalDaSerie local(Serie serie) {
         TreinoExercicio item = serie.getTreinoExercicio();
         return new LocalDaSerie(item.getTreino().getId(), item.getId());
-    }
-
-    private static int posicao(List<TreinoExercicio> itens, Long treinoExercicioId) {
-        for (int i = 0; i < itens.size(); i++) {
-            if (itens.get(i).getId().equals(treinoExercicioId)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private static ResponseStatusException naoEncontrado(String mensagem) {

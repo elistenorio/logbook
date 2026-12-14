@@ -1375,6 +1375,133 @@ textarea.campo-notas {
     padding-left: 28px;
 }
 
+.serie-deslize {
+    position: relative;
+}
+
+.serie-apagar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    visibility: hidden;
+}
+
+.serie-deslize.aberta .serie-apagar,
+.serie-deslize.deslizando .serie-apagar {
+    visibility: visible;
+}
+
+.serie-apagar-botao {
+    --bs-btn-color: var(--lb-texto-inverso);
+    --bs-btn-bg: var(--bs-danger);
+    --bs-btn-hover-color: var(--lb-texto-inverso);
+    --bs-btn-hover-bg: var(--bs-danger);
+    --bs-btn-active-color: var(--lb-texto-inverso);
+    --bs-btn-active-bg: var(--bs-danger);
+    width: 56px;
+    border-radius: var(--bs-border-radius);
+}
+
+.serie-deslize > .serie {
+    position: relative;
+    z-index: 1;
+    touch-action: pan-y;
+    transition: transform 0.2s ease;
+}
+
+.serie-deslize > .serie:not(.concluida) {
+    background-color: var(--bs-secondary-bg);
+}
+
+.serie-deslize.deslizando > .serie {
+    transition: none;
+}
+
+.serie-deslize.aberta > .serie {
+    transform: translateX(-64px);
+}
+
+.serie-deslize.aberta .serie-acao,
+.serie-deslize.deslizando .serie-acao {
+    visibility: hidden;
+}
+
+.reordenar {
+    display: none;
+    flex-direction: column;
+    gap: var(--lb-espaco-3);
+    margin: 0;
+}
+
+.treino.reordenando .reordenar {
+    display: flex;
+}
+
+.treino.reordenando .exercicio-treino,
+.treino.reordenando .treino-acoes,
+.treino.reordenando .timer-descanso {
+    display: none;
+}
+
+.reordenar-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.reordenar-lista li {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-1);
+    min-height: var(--lb-controle-lg);
+    padding-right: var(--lb-espaco-4);
+    background-color: var(--bs-secondary-bg);
+    border: 1px solid transparent;
+    border-radius: var(--bs-border-radius);
+}
+
+.reordenar-lista li.arrastando {
+    position: relative;
+    z-index: 2;
+    background-color: var(--bs-tertiary-bg);
+    border-color: var(--lb-borda-forte);
+}
+
+.reordenar-alca {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lb-controle-md);
+    height: var(--lb-controle-md);
+    flex-shrink: 0;
+    padding: 0;
+    color: var(--bs-secondary-color);
+    cursor: grab;
+    touch-action: none;
+    background: none;
+    border: 0;
+    border-radius: var(--bs-border-radius);
+}
+
+.reordenar-alca:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.reordenar-nome {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+}
+
 .treino-acoes {
     display: flex;
     flex-direction: column;
