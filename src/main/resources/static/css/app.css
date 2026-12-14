@@ -1046,19 +1046,26 @@ textarea.campo-notas {
 }
 
 .treino-topo {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--lb-espaco-3);
+    gap: var(--lb-espaco-2) var(--lb-espaco-3);
     padding: var(--lb-espaco-4) var(--lb-espaco-4) var(--lb-espaco-3);
     border-bottom: 1px solid var(--bs-border-color);
 }
 
-.treino-info {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--lb-espaco-2);
-    min-width: 0;
+.treino-info,
+.horario-treino {
+    display: contents;
+}
+
+.treino-topo-acao {
+    grid-area: 1 / 3;
+    margin: 0;
+}
+
+.treino-topo .etiquetas {
+    grid-column: 1 / -1;
 }
 
 .etiquetas {
@@ -1353,26 +1360,6 @@ textarea.campo-notas {
 
 .linha-editavel:has(.is-invalid) .linha-editavel-valor {
     color: var(--bs-danger);
-}
-
-.treino-topo-edicao {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--lb-espaco-2) var(--lb-espaco-3);
-}
-
-.treino-topo-edicao .treino-info,
-.horario-treino {
-    display: contents;
-}
-
-.treino-concluir {
-    grid-area: 1 / 2;
-    margin: 0;
-}
-
-.treino-topo-edicao .etiquetas {
-    grid-column: 1 / -1;
 }
 
 .etiqueta-editavel > summary {

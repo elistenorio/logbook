@@ -6,7 +6,11 @@
 </head>
 <body>
 <main class="treino">
-    <header class="treino-topo" th:classappend="${treino.emEdicao} ? 'treino-topo-edicao'">
+    <header class="treino-topo">
+        <a th:href="${treino.emEdicao} ? @{/treinos/{id}(id=${treino.id})} : @{/}" class="btn btn-secondary btn-icone"
+           th:aria-label="${treino.emEdicao} ? 'Voltar ao treino' : 'Voltar ao início'">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
         <div class="treino-info">
             <h1 class="h2 mb-0" th:text="${treino.nome}">Push A</h1>
             <div class="etiquetas">
@@ -20,8 +24,8 @@
                 <span th:replace="~{this :: contador(false)}"></span>
             </div>
         </div>
-        <a th:unless="${treino.emEdicao}" th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary">Finalizar</a>
-        <form th:if="${treino.emEdicao}" id="concluir-edicao" class="treino-concluir" method="post"
+        <a th:unless="${treino.emEdicao}" th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary treino-topo-acao">Finalizar</a>
+        <form th:if="${treino.emEdicao}" id="concluir-edicao" class="treino-topo-acao" method="post"
               th:action="@{/treinos/{id}/concluir-edicao(id=${treino.id})}">
             <button type="submit" class="btn btn-primary">Concluir edição</button>
         </form>
