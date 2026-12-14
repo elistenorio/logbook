@@ -1,5 +1,6 @@
 package io.github.elistenorio.logbook.controller;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Controller;
@@ -92,15 +93,15 @@ public class RotinaController {
         return "redirect:" + volta;
     }
 
-    @PostMapping("/rotinas/{id}/exercicios/{rotinaExercicioId}/mover")
-    public String mover(@PathVariable Long id, @PathVariable Long rotinaExercicioId, @RequestParam String direcao,
-                        @Valid @ModelAttribute("form") RotinaRequest request, BindingResult resultado,
-                        Model model) {
+    @PostMapping("/rotinas/{id}/exercicios/ordem")
+    public String reordenar(@PathVariable Long id, @RequestParam(required = false) List<Long> ordem,
+                            @Valid @ModelAttribute("form") RotinaRequest request, BindingResult resultado,
+                            Model model) {
         rotinaService.validar(request, id, resultado);
         if (resultado.hasErrors()) {
             return editor(model, id);
         }
-        rotinaService.mover(id, rotinaExercicioId, "cima".equals(direcao), request);
+        rotinaService.reordenar(id, ordem, request);
         return "redirect:/rotinas/" + id;
     }
 

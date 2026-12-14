@@ -1,6 +1,7 @@
 package io.github.elistenorio.logbook.service;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -113,20 +114,19 @@ public class RotinaService {
     }
 
     @Transactional
-    public void mover(Long id, Long rotinaExercicioId, boolean paraCima, RotinaRequest request) {
+    public void reordenar(Long id, List<Long> ordem, RotinaRequest request) {
         Rotina rotina = buscar(id);
         preencher(rotina, request);
         List<RotinaExercicio> itens = rotina.getExercicios();
-        int posicao = posicao(itens, rotinaExercicioId);
-        int destino = paraCima ? posicao - 1 : posicao + 1;
-        if (posicao < 0 || destino < 0 || destino >= itens.size()) {
+        boolean mesmosItens = ordem != null && ordem.size() == itens.size()
+                && Set.copyOf(ordem).equals(itens.stream().map(RotinaExercicio::getId).collect(Collectors.toSet()));
+        if (!mesmosItens) {
             return;
         }
-        RotinaExercicio atual = itens.get(posicao);
-        RotinaExercicio vizinho = itens.get(destino);
-        Integer ordem = atual.getOrdem();
-        atual.setOrdem(vizinho.getOrdem());
-        vizinho.setOrdem(ordem);
+        for (RotinaExercicio item : itens) {
+            item.setOrdem(ordem.indexOf(item.getId()) + 1);
+        }
+        itens.sort(Comparator.comparing(RotinaExercicio::getOrdem));
     }
 
     @Transactional
@@ -174,15 +174,6 @@ public class RotinaService {
                 item.setDescansoSeg(meta.getDescansoSeg());
             }
         }
-    }
-
-    private static int posicao(List<RotinaExercicio> itens, Long rotinaExercicioId) {
-        for (int i = 0; i < itens.size(); i++) {
-            if (itens.get(i).getId().equals(rotinaExercicioId)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private static String normalizar(String nome) {

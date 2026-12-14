@@ -1,5 +1,6 @@
-const treino = document.querySelector('main.treino');
+const area = document.querySelector('[data-reordenavel]');
 let focoDepoisDeSalvar = null;
+let ordemInicial = null;
 let arrasto = null;
 let toque = null;
 let ignorarClique = false;
@@ -9,7 +10,32 @@ function ordemAtual(lista) {
 }
 
 function sairDoReordenar() {
-    treino.classList.remove('reordenando');
+    area.classList.remove('reordenando');
+}
+
+// No treino a ordem vai por htmx a cada mudança; no editor de rotina o form da página inteira
+// salva pelo botão escondido [data-salvar-ordem], junto com as metas digitadas.
+function salvaNoPronto(form) {
+    return form.querySelector('[data-salvar-ordem]') !== null;
+}
+
+function terminarReordenar() {
+    const lista = area.querySelector('.reordenar-lista');
+    const form = lista.closest('form');
+    if (salvaNoPronto(form) && ordemAtual(lista) !== ordemInicial) {
+        salvarOrdem(form);
+    } else {
+        sairDoReordenar();
+    }
+}
+
+function salvarOrdem(form) {
+    const botao = form.querySelector('[data-salvar-ordem]');
+    if (botao) {
+        form.requestSubmit(botao);
+    } else {
+        form.requestSubmit();
+    }
 }
 
 document.addEventListener('click', (evento) => {
@@ -21,21 +47,22 @@ document.addEventListener('click', (evento) => {
     const reordenar = evento.target.closest('[data-reordenar]');
     if (reordenar) {
         reordenar.closest('details').open = false;
-        treino.classList.add('reordenando');
-        treino.querySelector('.reordenar-alca')?.focus();
+        area.classList.add('reordenando');
+        ordemInicial = ordemAtual(area.querySelector('.reordenar-lista'));
+        area.querySelector('.reordenar-alca')?.focus();
         return;
     }
     if (evento.target.closest('[data-sair-reordenar]')) {
-        sairDoReordenar();
+        terminarReordenar();
     }
 }, true);
 
 document.addEventListener('keydown', (evento) => {
-    if (!treino.classList.contains('reordenando')) {
+    if (!area.classList.contains('reordenando')) {
         return;
     }
     if (evento.key === 'Escape') {
-        sairDoReordenar();
+        terminarReordenar();
         return;
     }
     const alca = evento.target.closest?.('.reordenar-alca');
@@ -53,13 +80,15 @@ document.addEventListener('keydown', (evento) => {
         return;
     }
     alca.focus();
-    focoDepoisDeSalvar = item.dataset.id;
-    item.closest('form').requestSubmit();
+    if (!salvaNoPronto(item.closest('form'))) {
+        focoDepoisDeSalvar = item.dataset.id;
+        item.closest('form').requestSubmit();
+    }
 });
 
 document.addEventListener('htmx:afterSwap', () => {
-    if (focoDepoisDeSalvar && treino.classList.contains('reordenando')) {
-        treino.querySelector(`.reordenar-lista li[data-id="${focoDepoisDeSalvar}"] .reordenar-alca`)?.focus();
+    if (focoDepoisDeSalvar && area.classList.contains('reordenando')) {
+        area.querySelector(`.reordenar-lista li[data-id="${focoDepoisDeSalvar}"] .reordenar-alca`)?.focus();
     }
     focoDepoisDeSalvar = null;
 });
@@ -125,9 +154,11 @@ function soltar() {
         arrasto = null;
         item.style.transform = '';
         item.classList.remove('arrastando');
+        const form = item.closest('form');
+        const referencia = salvaNoPronto(form) ? ordemInicial : ordem;
         sairDoReordenar();
-        if (ordemAtual(lista) !== ordem) {
-            item.closest('form').requestSubmit();
+        if (ordemAtual(lista) !== referencia) {
+            salvarOrdem(form);
         }
         return;
     }

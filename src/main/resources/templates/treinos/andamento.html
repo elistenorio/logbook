@@ -5,7 +5,7 @@
     <title th:text="|${treino.nome} · Logbook|">Push A · Logbook</title>
 </head>
 <body>
-<main class="treino">
+<main class="treino" data-reordenavel>
     <header class="treino-topo">
         <a th:href="${treino.emEdicao} ? @{/treinos/{id}(id=${treino.id})} : @{/}" class="btn btn-secondary btn-icone"
            th:aria-label="${treino.emEdicao} ? 'Voltar ao treino' : 'Voltar ao início'">
