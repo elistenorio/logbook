@@ -12,8 +12,11 @@ import org.springframework.validation.Errors;
 
 import io.github.elistenorio.logbook.dto.AjustesRequest;
 import io.github.elistenorio.logbook.entity.IncrementoCarga;
+import io.github.elistenorio.logbook.entity.MetaSeries;
 import io.github.elistenorio.logbook.entity.enums.Equipamento;
+import io.github.elistenorio.logbook.entity.enums.GrupoMuscular;
 import io.github.elistenorio.logbook.repository.IncrementoCargaRepository;
+import io.github.elistenorio.logbook.repository.MetaSeriesRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -23,8 +26,11 @@ public class AjustesService {
 
     private static final BigDecimal MINIMO = new BigDecimal("0.5");
     private static final BigDecimal MAXIMO = new BigDecimal("20");
+    private static final int META_MINIMA = 1;
+    private static final int META_MAXIMA = 40;
 
     private final IncrementoCargaRepository incrementoCargaRepository;
+    private final MetaSeriesRepository metaSeriesRepository;
 
     public List<Equipamento> equipamentos() {
         return lista().stream().map(IncrementoCarga::getEquipamento).toList();
@@ -37,7 +43,21 @@ public class AjustesService {
     }
 
     public AjustesRequest formulario() {
-        return AjustesRequest.de(lista());
+        return AjustesRequest.de(lista(), listaDeMetas());
+    }
+
+    public List<GrupoMuscular> grupos() {
+        return listaDeMetas().stream().map(MetaSeries::getGrupoMuscular).toList();
+    }
+
+    public Map<GrupoMuscular, Integer> metas() {
+        Map<GrupoMuscular, Integer> metas = new EnumMap<>(GrupoMuscular.class);
+        metaSeriesRepository.findAll().forEach(meta -> metas.put(meta.getGrupoMuscular(), meta.getSeries()));
+        return metas;
+    }
+
+    public boolean temErroNasMetas(Errors erros) {
+        return erros.getFieldErrors().stream().anyMatch(erro -> erro.getField().startsWith("metas["));
     }
 
     public void validar(AjustesRequest request, Errors erros) {
@@ -55,6 +75,22 @@ public class AjustesService {
                 erros.rejectValue(campo, "casas", "Use até 2 casas decimais.");
             }
         }
+        validarMetas(request, erros);
+    }
+
+    private void validarMetas(AjustesRequest request, Errors erros) {
+        for (GrupoMuscular grupo : grupos()) {
+            String campo = "metas[" + grupo + "]";
+            if (erros.hasFieldErrors(campo)) {
+                continue;
+            }
+            Integer valor = request.getMetas().get(grupo);
+            if (valor == null) {
+                erros.rejectValue(campo, "vazio", "Informe a meta.");
+            } else if (valor < META_MINIMA || valor > META_MAXIMA) {
+                erros.rejectValue(campo, "faixa", "Use de 1 a 40 séries.");
+            }
+        }
     }
 
     @Transactional
@@ -65,11 +101,23 @@ public class AjustesService {
                 incremento.setValor(valor);
             }
         });
+        metaSeriesRepository.findAll().forEach(meta -> {
+            Integer valor = request.getMetas().get(meta.getGrupoMuscular());
+            if (valor != null) {
+                meta.setSeries(valor);
+            }
+        });
     }
 
     private List<IncrementoCarga> lista() {
         return incrementoCargaRepository.findAll().stream()
                 .sorted(Comparator.comparing(IncrementoCarga::getEquipamento))
+                .toList();
+    }
+
+    private List<MetaSeries> listaDeMetas() {
+        return metaSeriesRepository.findAll().stream()
+                .sorted(Comparator.comparing(MetaSeries::getGrupoMuscular))
                 .toList();
     }
 }
