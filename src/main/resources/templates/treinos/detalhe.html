@@ -45,9 +45,12 @@
                         <span class="tabela-series-numero">#</span>
                         <span th:text="${exercicio.porDistancia} ? 'km · min' : 'kg × reps'">kg × reps</span>
                     </li>
-                    <li th:each="serie, estado : ${exercicio.series}">
+                    <li th:each="serie, estado : ${exercicio.series}"
+                        th:with="ehMelhor=${estado.index == exercicio.melhor}"
+                        th:classappend="${ehMelhor} ? 'tabela-series-melhor'">
                         <span class="tabela-series-numero" th:text="${estado.count}">1</span>
                         <span th:text="${serie}">80 × 10</span>
+                        <span th:if="${ehMelhor}" class="selo-melhor">Melhor</span>
                     </li>
                 </ol>
             </article>
