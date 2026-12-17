@@ -54,9 +54,10 @@ public class TreinoController {
     }
 
     @GetMapping("/treinos/{id}")
-    public String treino(@PathVariable Long id, Model model) {
+    public String treino(@PathVariable Long id, @RequestParam(required = false) String de, Model model) {
         if (treinoService.finalizado(id)) {
             model.addAttribute("treino", treinoService.feito(id));
+            model.addAttribute("volta", "perfil".equals(de) ? "/perfil" : "/treinos");
             return "treinos/detalhe";
         }
         return pagina(model, id);
