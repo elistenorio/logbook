@@ -14,6 +14,41 @@
         </a>
     </header>
 
+    <section class="perfil-secao perfil-mes" aria-labelledby="perfil-mes" th:with="mes=${perfil.mes}">
+        <h2 class="texto-secao" id="perfil-mes" th:text="${mes.nome}">Dezembro</h2>
+        <div th:unless="${mes.vazio()}" class="etiquetas">
+            <span class="etiqueta">
+                <svg th:replace="~{fragments/icone :: icone('activity')}"></svg>
+                <span th:text="${mes.treinos}">4 treinos</span>
+            </span>
+            <span class="etiqueta">
+                <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+                <span th:text="${mes.tempo}">3 h 10 min</span>
+            </span>
+            <span class="etiqueta etiqueta-series">
+                <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+                <span th:text="${mes.series}">43 séries</span>
+            </span>
+        </div>
+        <p th:if="${mes.vazio()}" class="texto-legenda text-body-secondary mb-0">Nenhum treino neste mês ainda.</p>
+        <div class="calendario" role="group" th:aria-label="|Treinos de ${mes.nome}|">
+            <span class="calendario-semana" aria-hidden="true">SEG</span>
+            <span class="calendario-semana" aria-hidden="true">TER</span>
+            <span class="calendario-semana" aria-hidden="true">QUA</span>
+            <span class="calendario-semana" aria-hidden="true">QUI</span>
+            <span class="calendario-semana" aria-hidden="true">SEX</span>
+            <span class="calendario-semana" aria-hidden="true">SÁB</span>
+            <span class="calendario-semana" aria-hidden="true">DOM</span>
+            <th:block th:each="dia : ${mes.dias}">
+                <span th:if="${dia.vazio()}"></span>
+                <a th:if="${dia.treinoId != null}" th:href="@{/treinos/{id}(id=${dia.treinoId}, de='perfil')}"
+                   class="calendario-dia calendario-dia-treino" th:aria-label="${dia.rotulo}" th:text="${dia.numero}">2</a>
+                <span th:if="${!dia.vazio() and dia.treinoId == null}" class="calendario-dia"
+                      th:classappend="${dia.futuro} ? 'calendario-dia-futuro'" th:text="${dia.numero}">1</span>
+            </th:block>
+        </div>
+    </section>
+
     <section class="perfil-secao perfil-corpo" aria-labelledby="perfil-corpo">
         <h2 class="texto-secao" id="perfil-corpo">Corpo</h2>
         <div class="perfil-corpo-linha" th:with="corpo=${perfil.corpo}">

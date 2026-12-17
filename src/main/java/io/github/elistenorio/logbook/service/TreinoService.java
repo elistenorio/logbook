@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -226,6 +227,14 @@ public class TreinoService {
 
     public List<HistoricoResponse> historico() {
         return HistoricoResponse.de(treinoRepository.findTop30ByFinalizadoEmIsNotNullOrderByIniciadoEmDesc());
+    }
+
+    public List<ResumoTreinoResponse> doMes(YearMonth mes) {
+        Instant inicio = mes.atDay(1).atStartOfDay(ResumoTreinoResponse.FUSO).toInstant();
+        Instant fim = mes.plusMonths(1).atDay(1).atStartOfDay(ResumoTreinoResponse.FUSO).toInstant();
+        return treinoRepository.findFinalizadosEntre(inicio, fim).stream()
+                .map(treino -> ResumoTreinoResponse.de(treino, treino.getFinalizadoEm()))
+                .toList();
     }
 
     public boolean finalizado(Long id) {

@@ -20,6 +20,14 @@ public interface TreinoRepository extends JpaRepository<Treino, Long> {
     @EntityGraph(attributePaths = "exercicios")
     List<Treino> findTop30ByFinalizadoEmIsNotNullOrderByIniciadoEmDesc();
 
+    @EntityGraph(attributePaths = "exercicios")
+    @Query("""
+            select t from Treino t
+            where t.finalizadoEm is not null and t.iniciadoEm >= :inicio and t.iniciadoEm < :fim
+            order by t.iniciadoEm
+            """)
+    List<Treino> findFinalizadosEntre(Instant inicio, Instant fim);
+
     @Query("""
             select t.rotina.id as rotinaId, max(t.finalizadoEm) as finalizadoEm
             from Treino t
