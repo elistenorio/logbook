@@ -816,44 +816,124 @@ textarea.campo-notas {
 .secao-exercicios-rotina {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-2);
-}
-
-.exercicio-rotina {
-    display: flex;
-    flex-direction: column;
-    gap: var(--lb-espaco-4);
-    padding: var(--lb-espaco-5) 0;
-    border-bottom: 1px solid var(--bs-border-color);
-}
-
-.exercicio-rotina:first-child {
-    padding-top: 0;
-}
-
-.exercicio-rotina:last-child {
-    padding-bottom: var(--lb-espaco-2);
-    border-bottom: 0;
-}
-
-.exercicio-rotina-topo {
-    display: flex;
-    align-items: center;
     gap: var(--lb-espaco-1);
 }
 
-.exercicio-rotina-info {
+.secao-exercicios-rotina-topo {
     display: flex;
-    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lb-espaco-2);
+}
+
+.estado-vazio-rotina {
+    padding: var(--lb-espaco-5) var(--lb-espaco-8) var(--lb-espaco-3);
+}
+
+.exercicio-rotina-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-3);
+    min-height: 68px;
+    padding: var(--lb-espaco-3) 0;
+    list-style: none;
+    cursor: pointer;
+}
+
+.exercicio-rotina-linha::-webkit-details-marker {
+    display: none;
+}
+
+.exercicio-rotina-linha:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.exercicio-rotina + .exercicio-rotina > .exercicio-rotina-linha {
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.menu-acoes.exercicio-rotina[open] > summary {
+    background-color: transparent;
+}
+
+.exercicio-rotina .menu-acoes-lista {
+    gap: var(--lb-espaco-4);
+}
+
+.exercicio-rotina .menu-acoes-cabecalho {
+    padding-bottom: 0;
+}
+
+.rotina-extras {
+    display: flex;
     flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    gap: var(--lb-espaco-6);
+    padding-top: var(--lb-espaco-4);
+}
+
+.rotina-extras textarea.campo-notas {
+    min-height: 112px;
+}
+
+.linha-chave {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-4);
+    min-height: 56px;
+    margin: 0;
+    cursor: pointer;
+    border-top: 1px solid var(--bs-border-color);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.linha-chave > span {
+    flex: 1;
+}
+
+.chave {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+    margin: 0;
+    cursor: pointer;
+    background-color: var(--lb-fundo-pressionado);
+    border-radius: var(--bs-border-radius-pill);
+    appearance: none;
+    transition: background-color 0.15s;
+}
+
+.chave::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    background-color: var(--bs-secondary-color);
+    border-radius: 50%;
+    transition: transform 0.15s;
+}
+
+.chave:checked {
+    background-color: var(--lb-acao-primaria);
+}
+
+.chave:checked::before {
+    background-color: var(--lb-texto-inverso);
+    transform: translateX(20px);
+}
+
+.chave:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
 }
 
 .metas {
     display: flex;
     align-items: flex-start;
-    gap: var(--lb-espaco-4);
+    gap: var(--lb-espaco-3);
 }
 
 .meta {
@@ -1484,6 +1564,7 @@ textarea.campo-notas {
 .treino.reordenando .timer-descanso,
 .reordenando .lista-exercicios-rotina,
 .reordenando .adicionar-exercicio-rotina,
+.reordenando .rotina-extras,
 .reordenando .formulario-acoes {
     display: none;
 }
