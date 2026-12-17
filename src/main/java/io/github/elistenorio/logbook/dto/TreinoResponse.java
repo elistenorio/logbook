@@ -79,7 +79,7 @@ public record TreinoResponse(Long id, String nome, long minutos, boolean emEdica
                 partes.add((min != null ? min : max) + " reps");
             }
             if (item.getDescansoSeg() != null) {
-                partes.add("descanso " + item.getDescansoSeg() + " s");
+                partes.add(item.getDescansoSeg() + " s de descanso");
             }
             return partes.isEmpty() ? null : String.join(" · ", partes);
         }

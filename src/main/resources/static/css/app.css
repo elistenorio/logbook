@@ -1100,7 +1100,7 @@ textarea.campo-notas {
 .treino-conteudo {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-4);
+    gap: var(--lb-espaco-10);
     padding: var(--lb-espaco-6) var(--lb-espaco-4) calc(40px + env(safe-area-inset-bottom));
 }
 
@@ -1108,10 +1108,7 @@ textarea.campo-notas {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-3);
-    padding: var(--lb-espaco-4) var(--lb-espaco-3) var(--lb-espaco-3);
-    scroll-margin-top: var(--lb-espaco-2);
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
+    scroll-margin-top: var(--lb-espaco-4);
 }
 
 .exercicio-treino-topo {
@@ -1121,7 +1118,10 @@ textarea.campo-notas {
 }
 
 .exercicio-treino-info {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: var(--lb-espaco-1);
     min-width: 0;
 }
 
@@ -1149,7 +1149,7 @@ textarea.campo-notas {
 }
 
 .exercicio-treino-meta {
-    margin: 2px 0 0;
+    margin: 0;
     font-size: 0.8125rem;
     line-height: 1.125rem;
     color: var(--bs-secondary-color);
@@ -1159,16 +1159,16 @@ textarea.campo-notas {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 6px 0 0;
+    margin: 0;
     font-size: 0.8125rem;
     line-height: 1.125rem;
-    color: var(--bs-primary);
 }
 
 .exercicio-treino-sugestao .icone {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+    color: var(--bs-primary);
 }
 
 .serie-anterior {
@@ -1278,7 +1278,7 @@ textarea.campo-notas {
     line-height: 1.5rem;
     color: var(--bs-body-color);
     text-align: center;
-    background-color: var(--bs-tertiary-bg);
+    background-color: var(--bs-secondary-bg);
     border: 1.5px solid transparent;
     border-radius: var(--bs-border-radius);
     appearance: textfield;
@@ -1327,13 +1327,14 @@ textarea.campo-notas {
 .resumo-linhas {
     display: flex;
     flex-direction: column;
+    border-top: 1px solid var(--bs-border-color);
 }
 
 .linha-editavel > summary {
     display: flex;
     align-items: center;
     gap: var(--lb-espaco-2);
-    min-height: 48px;
+    min-height: 56px;
     list-style: none;
     cursor: pointer;
     border-bottom: 1px solid var(--bs-border-color);
@@ -1358,9 +1359,9 @@ textarea.campo-notas {
 }
 
 .linha-editavel > summary .icone {
-    width: 18px;
-    height: 18px;
-    color: var(--bs-secondary-color);
+    width: 16px;
+    height: 16px;
+    color: var(--bs-tertiary-color);
 }
 
 .linha-editavel:has(.is-invalid) .linha-editavel-valor {
@@ -1439,7 +1440,7 @@ textarea.campo-notas {
 }
 
 .serie-deslize > .serie:not(.concluida) {
-    background-color: var(--bs-secondary-bg);
+    background-color: var(--bs-body-bg);
 }
 
 .serie-deslize.deslizando > .serie {
@@ -1535,7 +1536,6 @@ textarea.campo-notas {
     flex-direction: column;
     align-items: center;
     gap: var(--lb-espaco-2);
-    padding-top: var(--lb-espaco-2);
 }
 
 .treino-acoes form {
@@ -1743,7 +1743,11 @@ textarea.campo-notas {
 }
 
 .resumo-destaque {
-    padding-top: var(--lb-espaco-6);
+    padding: 48px 0 var(--lb-espaco-2);
+}
+
+.resumo-destaque .etiquetas {
+    justify-content: center;
 }
 
 .resumo-vazio {
@@ -1761,84 +1765,37 @@ textarea.campo-notas-treino {
     min-height: 112px;
 }
 
-.linhas-info {
-    margin: 0;
-}
-
-.linhas-info > div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--lb-espaco-3);
-    min-height: 48px;
-    border-bottom: 1px solid var(--bs-border-color);
-}
-
-.linhas-info dt {
-    font-weight: 400;
-    color: var(--bs-secondary-color);
-}
-
-.linhas-info dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-}
-
 .treino-feito-conteudo {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-6);
-}
-
-.treino-feito-numeros {
-    display: flex;
-    gap: var(--lb-espaco-8);
-    margin: 0;
-}
-
-.treino-feito-numeros > div {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.treino-feito-numeros dt {
-    font-size: 0.8125rem;
-    line-height: 1.125rem;
-    font-weight: 400;
-    color: var(--bs-secondary-color);
-}
-
-.treino-feito-numeros dd {
-    margin: 0;
-    font-size: 1.0625rem;
-    line-height: 1.5rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.treino-feito-notas {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.treino-feito-divisoria {
-    margin: 0;
-    border: 0;
-    border-top: 1px solid var(--bs-border-color);
-    opacity: 1;
+    gap: var(--lb-espaco-4);
 }
 
 .treino-feito-exercicios {
     display: flex;
     flex-direction: column;
     gap: 28px;
+    padding-top: var(--lb-espaco-2);
+}
+
+.treino-feito-notas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+    margin-top: var(--lb-espaco-3);
+    padding-top: var(--lb-espaco-4);
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.treino-feito-notas p {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .exercicio-feito {
     display: flex;
     flex-direction: column;
-    gap: var(--lb-espaco-2);
+    gap: 10px;
 }
 
 .exercicio-feito-titulo {
@@ -1869,10 +1826,11 @@ textarea.campo-notas-treino {
 
 .selo-melhor {
     margin-left: auto;
-    padding: 2px 10px;
-    font-size: 0.75rem;
+    padding: 4px 12px;
+    font-size: 0.6875rem;
     font-weight: 500;
-    line-height: 1rem;
+    line-height: 0.875rem;
+    letter-spacing: 0.005em;
     color: var(--bs-primary);
     background-color: var(--lb-fundo-concluido);
     border-radius: var(--bs-border-radius-pill);
