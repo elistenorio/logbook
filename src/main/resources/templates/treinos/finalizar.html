@@ -82,8 +82,9 @@
 
     <th:block th:unless="${resumo.temSeries()}">
         <section class="resumo-vazio">
-            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger">concluída.</span></h2>
-            <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para <span th:text="${emEdicao} ? 'salvar' : 'finalizar'">finalizar</span> o treino.</p>
+            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger" th:text="${emEdicao} ? 'preenchida.' : 'concluída.'">concluída.</span></h2>
+            <p th:unless="${emEdicao}" class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para finalizar o treino.</p>
+            <p th:if="${emEdicao}" class="mb-0 text-body-secondary">Preencha pelo menos uma série<br>para salvar o treino.</p>
             <div class="etiquetas justify-content-center">
                 <span class="etiqueta">
                     <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
@@ -91,7 +92,7 @@
                 </span>
                 <span class="etiqueta">
                     <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
-                    <span th:text="${resumo.quando()}">Hoje, 07:10 – 07:14</span>
+                    <span th:text="${emEdicao} ? ${resumo.data()} : ${resumo.quando()}">Hoje, 07:10 – 07:14</span>
                 </span>
             </div>
         </section>

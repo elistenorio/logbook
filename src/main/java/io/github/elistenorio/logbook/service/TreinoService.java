@@ -149,6 +149,9 @@ public class TreinoService {
 
     public void completar(Long serieId, SerieRequest request) {
         Serie serie = buscarSerie(serieId);
+        if (emEdicao(serie)) {
+            return;
+        }
         List<Serie> anterior = anterior(serie.getTreinoExercicio());
         if (request.getPeso() == null && request.getReps() == null) {
             Optional<Progressao> progressao = progressao(serie.getTreinoExercicio(), anterior, ajustesService.incrementos());
@@ -175,7 +178,11 @@ public class TreinoService {
     }
 
     public void validarSerie(Long serieId, SerieRequest request, Errors erros) {
-        if (buscarSerie(serieId).getTreinoExercicio().getTipo() == TipoExercicio.DISTANCIA_TEMPO) {
+        Serie serie = buscarSerie(serieId);
+        if (emEdicao(serie) && vazia(request) && !erros.hasErrors()) {
+            return;
+        }
+        if (serie.getTreinoExercicio().getTipo() == TipoExercicio.DISTANCIA_TEMPO) {
             if (request.getDistanciaKm() == null && request.getDuracaoMin() == null && !erros.hasErrors()) {
                 erros.rejectValue("duracaoMin", "vazia", "Informe a distância ou o tempo.");
             }
@@ -195,9 +202,26 @@ public class TreinoService {
             serie.setPeso(request.getPeso());
             serie.setReps(request.getReps());
         }
-        serie.setConcluida(true);
-        serie.setConcluidaEm(Instant.now());
+        boolean feita = !emEdicao(serie) || preenchida(serie);
+        serie.setConcluida(feita);
+        serie.setConcluidaEm(feita ? Instant.now() : null);
         return local(serie);
+    }
+
+    /** No treino em edição não há check: a série preenchida conta como feita e a vazia sai ao concluir. */
+    private static boolean emEdicao(Serie serie) {
+        return serie.getTreinoExercicio().getTreino().getFinalizadoEm() != null;
+    }
+
+    private static boolean vazia(SerieRequest request) {
+        return request.getPeso() == null && request.getReps() == null
+                && request.getDistanciaKm() == null && request.getDuracaoMin() == null;
+    }
+
+    private static boolean preenchida(Serie serie) {
+        return serie.getTreinoExercicio().getTipo() == TipoExercicio.DISTANCIA_TEMPO
+                ? serie.getDistanciaM() != null || serie.getDuracaoSeg() != null
+                : serie.getReps() != null;
     }
 
     @Transactional
@@ -235,6 +259,12 @@ public class TreinoService {
         return treinoRepository.findFinalizadosEntre(inicio, fim).stream()
                 .map(treino -> ResumoTreinoResponse.de(treino, treino.getFinalizadoEm()))
                 .toList();
+    }
+
+    public boolean temSeriePreenchida(Long id) {
+        return buscar(id).getExercicios().stream()
+                .flatMap(item -> item.getSeries().stream())
+                .anyMatch(TreinoService::preenchida);
     }
 
     public boolean finalizado(Long id) {
@@ -292,6 +322,7 @@ public class TreinoService {
     @Transactional
     public void concluirEdicao(Long id, ConcluirEdicaoRequest request) {
         Treino treino = buscarFinalizado(id);
+        treino.getExercicios().forEach(item -> item.getSeries().forEach(serie -> serie.setConcluida(preenchida(serie))));
         tirarSeriesNaoConcluidas(treino);
         treino.setNotas(limparNotas(request.getNotas()));
     }

@@ -8,7 +8,7 @@
 <main class="treino" data-reordenavel>
     <header class="treino-topo">
         <a th:href="${treino.emEdicao} ? @{/treinos/{id}(id=${treino.id})} : @{/}" class="btn btn-secondary btn-icone"
-           th:aria-label="${treino.emEdicao} ? 'Voltar ao treino' : 'Voltar ao início'">
+           th:attr="data-esperar-series=${treino.emEdicao} ? 'true'" th:aria-label="${treino.emEdicao} ? 'Voltar ao treino' : 'Voltar ao início'">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
         </a>
         <div class="treino-info">
@@ -27,7 +27,7 @@
         <a th:unless="${treino.emEdicao}" th:href="@{/treinos/{id}/finalizar(id=${treino.id})}" class="btn btn-primary treino-topo-acao">Finalizar</a>
         <form th:if="${treino.emEdicao}" id="concluir-edicao" class="treino-topo-acao" method="post"
               th:action="@{/treinos/{id}/concluir-edicao(id=${treino.id})}">
-            <button type="submit" class="btn btn-primary">Concluir edição</button>
+            <button type="submit" class="btn btn-primary">Concluir</button>
         </form>
     </header>
 
@@ -257,13 +257,13 @@
         </details>
     </div>
 
-    <div th:unless="${#lists.isEmpty(exercicio.series)}" class="series">
+    <div th:unless="${#lists.isEmpty(exercicio.series)}" class="series" th:classappend="${treino.emEdicao} ? 'series-edicao'">
         <div class="serie-colunas texto-micro" aria-hidden="true">
             <span class="serie-numero">#</span>
             <span class="serie-anterior">Anterior</span>
             <span class="serie-campo-largo" th:text="${exercicio.porDistancia()} ? 'km' : 'kg'">kg</span>
             <span class="serie-campo" th:text="${exercicio.porDistancia()} ? 'min' : 'reps'">reps</span>
-            <span class="serie-acao"></span>
+            <span th:unless="${treino.emEdicao}" class="serie-acao"></span>
         </div>
 
         <div th:each="serie : ${exercicio.series}" class="serie-deslize">
@@ -289,9 +289,10 @@
     </form>
 </section>
 
-<form th:fragment="serie" method="post" class="serie" th:classappend="${serie.concluida} ? 'concluida'"
+<form th:fragment="serie" method="post" class="serie"
+      th:classappend="${treino.emEdicao} ? 'serie-edicao' : (${serie.concluida} ? 'concluida' : '')"
       th:action="@{/series/{id}(id=${serie.id})}" th:hx-post="@{/series/{id}(id=${serie.id})}"
-      hx-target="this" hx-swap="outerHTML" hx-disabled-elt="find button"
+      hx-target="this" hx-swap="outerHTML" th:attr="hx-disabled-elt=${treino.emEdicao} ? null : 'find button'"
       th:with="comErro=${erroSerieId != null and erroSerieId == serie.id}">
     <span class="serie-numero" th:text="${serie.ordem}">1</span>
     <span class="serie-anterior" th:text="${serie.anterior} ? ${serie.anterior.texto} : '—'">—</span>
@@ -300,14 +301,14 @@
                min="0" max="999.99" step="0.01"
                th:classappend="${comErro and camposComErro.contains('peso')} ? 'is-invalid'"
                th:value="${comErro} ? ${serieEnviada.peso} : ${serie.peso}"
-               th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso}"
+               th:placeholder="${treino.emEdicao} ? null : (${exercicio.sugestao != null} ? ${exercicio.sugestao.peso} : ${serie.anterior?.peso})"
                th:autofocus="${comErro}"
                th:aria-label="|Peso da série ${serie.ordem} em kg|">
         <input type="number" name="reps" class="campo-serie serie-campo" inputmode="numeric"
                min="0" max="999" step="1"
                th:classappend="${comErro and camposComErro.contains('reps')} ? 'is-invalid'"
                th:value="${comErro} ? ${serieEnviada.reps} : ${serie.reps}"
-               th:placeholder="${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps}"
+               th:placeholder="${treino.emEdicao} ? null : (${exercicio.sugestao != null} ? ${exercicio.sugestao.reps} : ${serie.anterior?.reps})"
                th:aria-label="|Repetições da série ${serie.ordem}|">
     </th:block>
     <th:block th:if="${exercicio.porDistancia()}">
@@ -315,21 +316,21 @@
                min="0" max="999.99" step="0.01"
                th:classappend="${comErro and camposComErro.contains('distanciaKm')} ? 'is-invalid'"
                th:value="${comErro} ? ${serieEnviada.distanciaKm} : ${serie.distanciaKm}"
-               th:placeholder="${serie.anterior?.distanciaKm}"
+               th:placeholder="${treino.emEdicao} ? null : ${serie.anterior?.distanciaKm}"
                th:autofocus="${comErro}"
                th:aria-label="|Distância da série ${serie.ordem} em km|">
         <input type="number" name="duracaoMin" class="campo-serie serie-campo" inputmode="numeric"
                min="0" max="999" step="1"
                th:classappend="${comErro and camposComErro.contains('duracaoMin')} ? 'is-invalid'"
                th:value="${comErro} ? ${serieEnviada.duracaoMin} : ${serie.duracaoMin}"
-               th:placeholder="${serie.anterior?.duracaoMin}"
+               th:placeholder="${treino.emEdicao} ? null : ${serie.anterior?.duracaoMin}"
                th:aria-label="|Tempo da série ${serie.ordem} em minutos|">
     </th:block>
-    <button th:unless="${serie.concluida}" type="submit" class="btn btn-icone btn-secondary serie-acao"
+    <button th:unless="${treino.emEdicao or serie.concluida}" type="submit" class="btn btn-icone btn-secondary serie-acao"
             th:aria-label="|Concluir a série ${serie.ordem}|">
         <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
     </button>
-    <th:block th:if="${serie.concluida}">
+    <th:block th:if="${serie.concluida and !treino.emEdicao}">
         <button type="submit" class="btn btn-icone btn-secondary serie-acao serie-salvar"
                 th:aria-label="|Salvar a correção da série ${serie.ordem}|">
             <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
