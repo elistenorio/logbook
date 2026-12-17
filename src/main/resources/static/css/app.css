@@ -583,6 +583,14 @@ h3, .h3 {
     border: 1px solid var(--lb-borda-forte);
 }
 
+.secundarios > summary {
+    width: fit-content;
+}
+
+.secundarios[open] > summary {
+    display: none;
+}
+
 .chip-mais::-webkit-details-marker {
     display: none;
 }
