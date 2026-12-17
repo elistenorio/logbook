@@ -47,6 +47,6 @@ public class AjustesController {
     }
 
     private static String volta(String de) {
-        return DE_SERIES.equals(de) ? "/rotinas/series" : "/";
+        return DE_SERIES.equals(de) ? "/rotinas/series" : "/perfil";
     }
 }

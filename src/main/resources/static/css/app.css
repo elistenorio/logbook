@@ -2150,14 +2150,115 @@ textarea.campo-notas-treino {
     background: none;
 }
 
-.inicio-conta {
+
+.perfil-secao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lb-espaco-2);
+}
+
+.perfil-corpo {
+    padding-top: var(--lb-espaco-2);
+}
+
+.perfil-corpo-linha {
+    display: flex;
+    align-items: center;
+    gap: var(--lb-espaco-4);
+}
+
+.perfil-corpo-resumo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lb-espaco-3);
+    min-width: 0;
+    color: var(--bs-body-color);
+    text-decoration: none;
+}
+
+.perfil-corpo-resumo:hover {
+    color: var(--bs-body-color);
+}
+
+.perfil-corpo-resumo:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 4px;
+    border-radius: var(--bs-border-radius-sm);
+}
+
+.perfil-corpo-textos {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.perfil-corpo-valor {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.perfil-corpo-grafico {
+    width: 114px;
+    height: 44px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.perfil-corpo-grafico path {
+    fill: none;
+    stroke: var(--bs-primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.perfil-corpo-grafico circle {
+    fill: var(--bs-primary);
+    stroke: var(--bs-body-bg);
+    stroke-width: 2;
+}
+
+.perfil-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 57px;
+    margin-top: var(--lb-espaco-2);
+    font-weight: 500;
+    color: var(--bs-body-color);
+    text-decoration: none;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+.perfil-link:hover {
+    color: var(--bs-body-color);
+}
+
+.perfil-link:active {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.perfil-link:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.perfil-link .icone {
+    color: var(--bs-tertiary-color);
+}
+
+.perfil-conta {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: var(--lb-espaco-2);
 }
 
-.inicio-conta .btn-fantasma {
+.perfil-conta .btn-fantasma {
     --bs-btn-color: var(--bs-secondary-color);
 }
 
@@ -2424,7 +2525,7 @@ textarea.campo-notas-treino {
     align-items: center;
     justify-content: center;
     gap: var(--lb-espaco-2);
-    min-width: var(--lb-controle-md);
+    min-width: 60px;
     height: var(--lb-controle-md);
     color: var(--bs-secondary-color);
     text-decoration: none;

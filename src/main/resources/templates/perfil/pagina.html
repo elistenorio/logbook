@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'perfil')}">
+<head>
+    <title>Perfil · Logbook</title>
+</head>
+<body>
+<main class="pagina perfil">
+    <header class="cabecalho-pagina">
+        <h1 class="texto-display flex-grow-1 mb-0">Perfil</h1>
+        <a th:href="@{/ajustes}" class="btn btn-secondary btn-icone" aria-label="Ajustes">
+            <svg th:replace="~{fragments/icone :: icone('settings')}"></svg>
+        </a>
+    </header>
+
+    <section class="perfil-secao perfil-corpo" aria-labelledby="perfil-corpo">
+        <h2 class="texto-secao" id="perfil-corpo">Corpo</h2>
+        <div class="perfil-corpo-linha" th:with="corpo=${perfil.corpo}">
+            <a th:if="${corpo != null}" th:href="@{/corpo}" class="perfil-corpo-resumo"
+               th:aria-label="|Abrir Corpo, ${corpo.valor}|">
+                <span class="perfil-corpo-textos">
+                    <span class="perfil-corpo-valor" th:text="${corpo.valor}">82,4 kg</span>
+                    <span th:if="${corpo.variacao != null}" class="texto-legenda texto-com-icone text-body-secondary">
+                        <th:block th:if="${corpo.variacao.sinal > 0}"><svg th:replace="~{fragments/icone :: icone('arrow-up')}"></svg></th:block>
+                        <th:block th:if="${corpo.variacao.sinal < 0}"><svg th:replace="~{fragments/icone :: icone('arrow-down')}"></svg></th:block>
+                        <span th:text="${corpo.variacao.texto}">1,7 kg em 30 dias</span>
+                    </span>
+                </span>
+                <svg th:if="${corpo.grafico != null}" class="perfil-corpo-grafico" viewBox="0 0 114 44" aria-hidden="true">
+                    <path th:attr="d=${corpo.grafico.caminho}" d="M4 6L108 38"/>
+                    <circle th:attr="cx=${corpo.grafico.ultimoX},cy=${corpo.grafico.ultimoY}" cx="108" cy="38" r="5"/>
+                </svg>
+            </a>
+            <p th:if="${corpo == null}" class="texto-legenda text-body-secondary flex-grow-1 mb-0">Nenhuma medida ainda. Registre o peso para ver a sua evolução.</p>
+            <a th:href="@{/corpo/registrar}" class="btn btn-secondary btn-icone" aria-label="Registrar medidas">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+            </a>
+        </div>
+    </section>
+
+    <a th:href="@{/exercicios}" class="perfil-link">
+        <span>Exercícios</span>
+        <svg th:replace="~{fragments/icone :: icone('chevron-right')}"></svg>
+    </a>
+
+    <footer class="perfil-conta">
+        <span class="texto-legenda text-body-secondary">Conectado como <span sec:authentication="name">admin</span></span>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-fantasma">Sair</button>
+        </form>
+    </footer>
+</main>
+</body>
+</html>

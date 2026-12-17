@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'corpo')}">
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
 <head>
     <title>Corpo · Logbook</title>
 </head>
 <body>
-<main class="pagina" th:classappend="${corpo.vazio()} ? 'pagina-com-vazio'">
-    <header class="cabecalho-pagina">
-        <h1 class="texto-display flex-grow-1 mb-0">Corpo</h1>
+<main class="pagina pagina-detalhe" th:classappend="${corpo.vazio()} ? 'pagina-com-vazio'">
+    <header class="cabecalho-pagina cabecalho-detalhe">
+        <a th:href="@{/perfil}" class="btn btn-secondary btn-icone" aria-label="Voltar">
+            <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
+        </a>
+        <h1 class="h2 flex-grow-1 mb-0">Corpo</h1>
         <a th:href="@{/corpo/registrar}" class="btn btn-secondary btn-icone" aria-label="Registrar medidas">
             <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
         </a>
