@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, 'rotinas')}">
+      th:replace="~{layout/base :: layout(~{::title}, ~{::main}, null)}">
 <head>
     <title>Séries por semana · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-series">
+<main class="pagina pagina-detalhe pagina-series">
     <header class="cabecalho-pagina cabecalho-detalhe">
         <a th:href="@{/rotinas}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>

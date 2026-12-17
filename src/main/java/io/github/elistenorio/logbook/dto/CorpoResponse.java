@@ -20,7 +20,7 @@ import io.github.elistenorio.logbook.entity.enums.TipoMedida;
 
 public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodos, List<Resumo> resumo,
                             boolean emPar, String graficoJson, String inicio, String fim,
-                            List<Mes> historico) {
+                            List<Mes> historico, List<Ponto> linha) {
 
     private static final DateTimeFormatter DIA_E_MES = DateTimeFormatter.ofPattern("dd/MM");
 
@@ -69,6 +69,9 @@ public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodo
     public record Registro(LocalDate data, int dia, String diaDaSemana, String valor, List<Variacao> variacoes) {
     }
 
+    public record Ponto(LocalDate data, BigDecimal valor) {
+    }
+
     public boolean vazio() {
         return pilulas.isEmpty();
     }
@@ -78,7 +81,7 @@ public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodo
     }
 
     public static CorpoResponse semMedidas() {
-        return new CorpoResponse(List.of(), List.of(), List.of(), false, null, null, null, List.of());
+        return new CorpoResponse(List.of(), List.of(), List.of(), false, null, null, null, List.of(), List.of());
     }
 
     public static CorpoResponse de(List<String> chaves, String chave, Periodo periodo, List<MedidaCorporal> medidas,
@@ -101,6 +104,7 @@ public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodo
         LocalDate primeiro = null;
         LocalDate ultimo = null;
         boolean temPonto = false;
+        List<Ponto> linha = null;
         for (Map.Entry<TipoMedida, List<MedidaCorporal>> entrada : porTipo.entrySet()) {
             TipoMedida tipo = entrada.getKey();
             List<MedidaCorporal> lista = entrada.getValue();
@@ -113,6 +117,9 @@ public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodo
                 variacao = new Variacao(diferenca.signum(), tipo.comUnidade(numero(diferenca.abs())) + " " + periodo.texto);
             }
             resumo.add(new Resumo(lado, valor, variacao));
+            if (linha == null) {
+                linha = noPeriodo.stream().map(m -> new Ponto(m.getData(), m.getValor())).toList();
+            }
 
             if (json.charAt(json.length() - 1) == '}') {
                 json.append(',');
@@ -133,7 +140,7 @@ public record CorpoResponse(List<Pilula> pilulas, List<PeriodoDoGrafico> periodo
 
         return new CorpoResponse(pilulas, periodos, resumo, emPar, temPonto ? json.toString() : null,
                 temPonto ? primeiro.format(DIA_E_MES) : null, temPonto ? ultimo.format(DIA_E_MES) : null,
-                historico(porTipo));
+                historico(porTipo), linha);
     }
 
     private static List<Mes> historico(Map<TipoMedida, List<MedidaCorporal>> porTipo) {

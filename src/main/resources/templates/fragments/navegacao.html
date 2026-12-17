@@ -5,8 +5,7 @@
     <a th:replace="~{fragments/navegacao :: item('inicio', '/', 'Início', 'house', ${aba})}"></a>
     <a th:replace="~{fragments/navegacao :: item('treinos', '/treinos', 'Treinos', 'activity', ${aba})}"></a>
     <a th:replace="~{fragments/navegacao :: item('rotinas', '/rotinas', 'Rotinas', 'clipboard', ${aba})}"></a>
-    <a th:replace="~{fragments/navegacao :: item('exercicios', '/exercicios', 'Exercícios', 'list', ${aba})}"></a>
-    <a th:replace="~{fragments/navegacao :: item('corpo', '/corpo', 'Corpo', 'user', ${aba})}"></a>
+    <a th:replace="~{fragments/navegacao :: item('perfil', '/perfil', 'Perfil', 'user', ${aba})}"></a>
 </nav>
 
 <a th:fragment="item(id, caminho, nome, icone, aba)"
