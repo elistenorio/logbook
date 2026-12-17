@@ -8,9 +8,8 @@
 <main class="pagina pagina-detalhe pagina-com-acoes">
     <style th:inline="css">
         /*[# th:each="g : ${grupos}"]*/
-        .formulario:has(input[name="grupoMuscular"][value="[(${g})]"]:checked) .opcao:has(input[name="gruposSecundarios"][value="[(${g})]"]) {
-            opacity: 0.5;
-            pointer-events: none;
+        .formulario:has(input[name="grupoMuscular"][value="[(${g})]"]:checked) .opcao:has(input[name="gruposSecundarios"][value="[(${g})]"]:not(:checked)) {
+            display: none;
         }
         /*[/]*/
     </style>
@@ -37,17 +36,24 @@
                   ${grupos.?[frequente]}, ${grupos.?[!frequente]},
                   ${form.grupoMuscular != null and !form.grupoMuscular.frequente}, null)}"></fieldset>
 
-        <fieldset th:replace="~{fragments/opcoes :: opcoes('gruposSecundarios', 'Músculos secundários (opcional)', true,
-                  ${grupos.?[frequente]}, ${grupos.?[!frequente]},
-                  ${form.gruposSecundarios != null and !form.gruposSecundarios.?[!frequente].isEmpty()},
-                  'Contam meia série no volume de cada músculo.')}"></fieldset>
+        <details class="secundarios"
+                 th:open="${(form.gruposSecundarios != null and !form.gruposSecundarios.isEmpty()) or #fields.hasErrors('gruposSecundarios')}">
+            <summary class="chip chip-mais">
+                <svg th:replace="~{fragments/icone :: icone('plus')}"></svg>
+                Músculos secundários
+            </summary>
+            <fieldset th:replace="~{fragments/opcoes :: opcoes('gruposSecundarios', 'Músculos secundários (opcional)', true,
+                      ${grupos.?[frequente]}, ${grupos.?[!frequente]},
+                      ${form.gruposSecundarios != null and !form.gruposSecundarios.?[!frequente].isEmpty()},
+                      'Contam meia série no volume de cada músculo.')}"></fieldset>
+        </details>
 
         <fieldset th:replace="~{fragments/opcoes :: opcoes('equipamento', 'Equipamento', false,
                   ${equipamentos.?[frequente]}, ${equipamentos.?[!frequente]},
                   ${form.equipamento != null and !form.equipamento.frequente}, null)}"></fieldset>
 
         <fieldset th:replace="~{fragments/opcoes :: opcoes('tipo', 'Tipo', false, ${tipos}, null, false,
-                  'Só dá para mudar enquanto o exercício não tiver séries.')}"></fieldset>
+                  'Depois de registrar séries, não dá mais para mudar.')}"></fieldset>
 
         <div th:if="${exercicioId != null}" class="formulario-acoes">
             <button type="submit" form="excluir-exercicio"
