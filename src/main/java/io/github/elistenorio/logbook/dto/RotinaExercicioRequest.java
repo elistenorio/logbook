@@ -40,4 +40,13 @@ public class RotinaExercicioRequest {
         request.setDescansoSeg(item.getDescansoSeg());
         return request;
     }
+
+    /** "3 × 8–12 · 90 s de descanso", a linha do exercício no editor; o linhas-editaveis.js refaz o texto ao fechar o painel. */
+    public String resumo() {
+        String series = seriesAlvo == null ? "—" : seriesAlvo.toString();
+        String reps = repsMin != null && repsMax != null && !repsMin.equals(repsMax) ? repsMin + "–" + repsMax
+                : repsMin != null ? repsMin.toString() : repsMax != null ? repsMax.toString() : null;
+        String texto = reps != null ? series + " × " + reps : series + (Integer.valueOf(1).equals(seriesAlvo) ? " série" : " séries");
+        return descansoSeg == null ? texto : texto + " · " + descansoSeg + " s de descanso";
+    }
 }

@@ -36,8 +36,30 @@ document.addEventListener('click', (evento) => {
     }
 });
 
+// Editor de rotina: o painel de cada exercício muda campos do formulário da página; ao fechar,
+// a linha e o total de séries mostram os números novos, que só são gravados no Salvar rotina.
+function resumoDaMeta(painel) {
+    const valor = (nome) => painel.querySelector(`[data-meta="${nome}"]`).value.trim();
+    const series = valor('series') || '—';
+    const [minimo, maximo, descanso] = [valor('min'), valor('max'), valor('descanso')];
+    const reps = minimo && maximo && minimo !== maximo ? `${minimo}–${maximo}` : (minimo || maximo);
+    const texto = reps ? `${series} × ${reps}` : `${series} ${series === '1' ? 'série' : 'séries'}`;
+    return descanso ? `${texto} · ${descanso} s de descanso` : texto;
+}
+
+function atualizarRotina(painel) {
+    painel.querySelector('[data-resumo-meta]').textContent = resumoDaMeta(painel);
+    const total = [...document.querySelectorAll('[data-meta="series"]')]
+        .reduce((soma, campo) => soma + (parseInt(campo.value, 10) || 0), 0);
+    document.querySelector('[data-total-series]').textContent = `${total} séries`;
+}
+
 document.addEventListener('toggle', (evento) => {
     const painel = evento.target;
+    if (painel.matches?.('.exercicio-rotina') && !painel.open) {
+        atualizarRotina(painel);
+        return;
+    }
     if (!painel.matches?.(PAINEIS)) {
         return;
     }
@@ -68,7 +90,7 @@ document.addEventListener('htmx:afterSettle', () => {
 
 document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape') {
-        document.querySelectorAll(PAINEIS).forEach((painel) => {
+        document.querySelectorAll(`${PAINEIS}, .exercicio-rotina`).forEach((painel) => {
             painel.open = false;
         });
     }

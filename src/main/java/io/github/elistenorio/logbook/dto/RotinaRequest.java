@@ -2,6 +2,7 @@ package io.github.elistenorio.logbook.dto;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import io.github.elistenorio.logbook.entity.Rotina;
 import jakarta.validation.Valid;
@@ -24,6 +25,10 @@ public class RotinaRequest {
 
     @Valid
     private List<RotinaExercicioRequest> exercicios = new ArrayList<>();
+
+    public int totalDeSeries() {
+        return exercicios.stream().map(RotinaExercicioRequest::getSeriesAlvo).filter(Objects::nonNull).mapToInt(Integer::intValue).sum();
+    }
 
     public static RotinaRequest de(Rotina rotina) {
         RotinaRequest request = new RotinaRequest();
