@@ -82,7 +82,7 @@
 
     <th:block th:unless="${resumo.temSeries()}">
         <section class="resumo-vazio">
-            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-body-secondary">concluída.</span></h2>
+            <h2 class="texto-display mb-0">Nenhuma série<br><span class="text-danger">concluída.</span></h2>
             <p class="mb-0 text-body-secondary">Conclua pelo menos uma série<br>para <span th:text="${emEdicao} ? 'salvar' : 'finalizar'">finalizar</span> o treino.</p>
             <div class="etiquetas justify-content-center">
                 <span class="etiqueta">

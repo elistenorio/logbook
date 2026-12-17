@@ -5,7 +5,7 @@
     <title th:text="|${dataOriginal == null ? 'Registrar medidas' : 'Editar medidas'} · Logbook|">Registrar medidas · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe">
+<main class="pagina pagina-detalhe pagina-com-acoes">
     <header class="cabecalho-pagina cabecalho-detalhe">
         <a th:href="@{/corpo}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
@@ -48,11 +48,13 @@
         </details>
 
 
-        <div class="formulario-acoes">
-            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>
-            <button th:if="${dataOriginal != null}" type="submit" form="excluir-dia"
+        <div th:if="${dataOriginal != null}" class="formulario-acoes">
+            <button type="submit" form="excluir-dia"
                     class="btn btn-fantasma text-danger"
                     onclick="return confirm('Excluir todas as medidas deste dia?')">Excluir medidas do dia</button>
+        </div>
+        <div class="acoes-fixas formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>
         </div>
     </form>
 
