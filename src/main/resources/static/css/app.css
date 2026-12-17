@@ -1304,6 +1304,18 @@ textarea.campo-notas {
     border-color: var(--bs-danger);
 }
 
+.series-edicao .serie-campo-largo {
+    width: 92px;
+}
+
+.series-edicao .serie-campo {
+    width: 84px;
+}
+
+.serie-edicao .campo-serie {
+    font-weight: 500;
+}
+
 .serie.concluida .campo-serie {
     font-weight: 500;
     background-color: transparent;

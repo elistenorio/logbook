@@ -108,7 +108,7 @@ public class TreinoController {
         if (resultado.hasErrors()) {
             return pagina(model, id);
         }
-        if (!treinoService.resumo(id).temSeries()) {
+        if (!treinoService.temSeriePreenchida(id)) {
             return "redirect:/treinos/" + id + "/finalizar";
         }
         treinoService.concluirEdicao(id, request);
