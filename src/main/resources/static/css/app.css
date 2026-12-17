@@ -290,7 +290,7 @@ h3, .h3 {
 }
 
 .form-control::placeholder {
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
     opacity: 1;
 }
 
@@ -349,7 +349,7 @@ h3, .h3 {
 }
 
 .campo-pilula input::placeholder {
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
     opacity: 1;
 }
 
@@ -530,12 +530,10 @@ h3, .h3 {
 }
 
 .texto-secao {
-    margin: var(--lb-espaco-2) 0 0;
-    font-size: 0.6875rem;
-    line-height: 0.875rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 500;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--bs-secondary-color);
 }
 
@@ -543,7 +541,7 @@ h3, .h3 {
     margin: var(--lb-espaco-2) 0 0;
     font-size: 0.8125rem;
     line-height: 1.125rem;
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
 }
 
 .opcoes {
@@ -638,9 +636,8 @@ h3, .h3 {
 }
 
 .lista-cartao {
-    overflow: hidden;
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
+    display: flex;
+    flex-direction: column;
 }
 
 .item-exercicio {
@@ -648,7 +645,8 @@ h3, .h3 {
     display: flex;
     align-items: center;
     gap: var(--lb-espaco-3);
-    padding: var(--lb-espaco-3) var(--lb-espaco-3) var(--lb-espaco-3) var(--lb-espaco-4);
+    min-height: 68px;
+    padding: var(--lb-espaco-3) 0;
     color: var(--bs-body-color);
     text-decoration: none;
 }
@@ -657,7 +655,7 @@ h3, .h3 {
     content: "";
     position: absolute;
     top: 0;
-    left: var(--lb-espaco-4);
+    left: 0;
     right: 0;
     height: 1px;
     background-color: var(--bs-border-color);
@@ -691,7 +689,7 @@ h3, .h3 {
 .item-acao {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     width: var(--lb-controle-md);
     height: var(--lb-controle-md);
     flex-shrink: 0;
@@ -878,7 +876,7 @@ textarea.campo-notas {
 }
 
 .meta-rotulo {
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
 }
 
 .meta-campos {
@@ -886,7 +884,7 @@ textarea.campo-notas {
     align-items: center;
     gap: var(--lb-espaco-2);
     width: 100%;
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
 }
 
 .meta-campos .campo-meta {
@@ -1019,6 +1017,10 @@ textarea.campo-notas {
 .pagina-com-acoes {
     min-height: 100dvh;
     padding-bottom: 0;
+}
+
+.pagina-com-acoes > .formulario {
+    flex: 1;
 }
 
 .acoes-fixas {
@@ -1283,7 +1285,7 @@ textarea.campo-notas {
 }
 
 .campo-serie::placeholder {
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
     opacity: 1;
 }
 
@@ -1899,12 +1901,8 @@ textarea.campo-notas-treino {
     gap: var(--lb-espaco-2);
 }
 
-.item-treino {
-    padding-right: var(--lb-espaco-4);
-}
-
 .item-treino + .item-treino::before {
-    left: 72px;
+    left: 56px;
 }
 
 .item-treino > .icone {
@@ -1957,6 +1955,8 @@ textarea.campo-notas-treino {
 
 .medidas-cm fieldset {
     margin: 0;
+    padding-top: var(--lb-espaco-6);
+    border-top: 1px solid var(--bs-border-color);
 }
 
 .corpo {
@@ -2008,9 +2008,6 @@ textarea.campo-notas-treino {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-4);
-    padding: var(--lb-espaco-4);
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
 }
 
 .corpo-periodos {
@@ -2043,16 +2040,12 @@ textarea.campo-notas-treino {
     line-height: 0.875rem;
     font-weight: 500;
     letter-spacing: 0.005em;
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
 }
 
 .corpo-grafico-vazio {
     padding: var(--lb-espaco-6) 0;
     text-align: center;
-}
-
-.item-medida {
-    padding-right: var(--lb-espaco-2);
 }
 
 .item-medida .item-acao {
@@ -2139,6 +2132,19 @@ textarea.campo-notas-treino {
     gap: var(--lb-espaco-2);
 }
 
+.inicio-vazio {
+    min-height: calc(100dvh - 120px - env(safe-area-inset-bottom));
+}
+
+.inicio-vazio .inicio-conteudo {
+    flex: 1;
+}
+
+.inicio-vazio .inicio-rotinas {
+    flex: 1;
+    justify-content: center;
+}
+
 .inicio-topo .etiqueta {
     padding-left: 0;
     background: none;
@@ -2217,7 +2223,7 @@ textarea.campo-notas-treino {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--lb-espaco-2) var(--lb-espaco-3);
-    padding: var(--lb-espaco-3) 0;
+    padding: 6px 0;
     border-bottom: 1px solid var(--bs-border-color);
 }
 
@@ -2227,7 +2233,6 @@ textarea.campo-notas-treino {
 
 .campo-ajuste-nome {
     flex: 1;
-    font-weight: 500;
 }
 
 .campo-ajuste-valor {
@@ -2237,20 +2242,17 @@ textarea.campo-notas-treino {
 }
 
 .campo-ajuste-valor .form-control {
-    width: 96px;
-    text-align: right;
+    width: 72px;
+    min-height: var(--lb-controle-md);
+    padding: 0;
+    font-weight: 500;
+    text-align: center;
 }
 
 .campo-ajuste .invalid-feedback {
     flex-basis: 100%;
     margin-top: 0;
     text-align: right;
-}
-
-.series-grupos {
-    overflow: hidden;
-    background-color: var(--bs-secondary-bg);
-    border-radius: var(--bs-border-radius-lg);
 }
 
 .series-grupo {
@@ -2261,7 +2263,7 @@ textarea.campo-notas-treino {
     content: "";
     position: absolute;
     top: 0;
-    left: var(--lb-espaco-4);
+    left: 0;
     right: 0;
     height: 1px;
     background-color: var(--bs-border-color);
@@ -2272,7 +2274,7 @@ textarea.campo-notas-treino {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-2);
-    padding: var(--lb-espaco-3) var(--lb-espaco-4);
+    padding: var(--lb-espaco-3) 0;
     list-style: none;
 }
 
@@ -2317,7 +2319,7 @@ textarea.campo-notas-treino {
 }
 
 .series-grupo-zerado .series-grupo-linha {
-    color: var(--bs-tertiary-color);
+    color: var(--bs-secondary-color);
 }
 
 .series-barra {
@@ -2344,10 +2346,7 @@ textarea.campo-notas-treino {
     display: flex;
     flex-direction: column;
     gap: var(--lb-espaco-3);
-    margin: 0 var(--lb-espaco-4) var(--lb-espaco-3);
-    padding: var(--lb-espaco-3);
-    background-color: var(--bs-tertiary-bg);
-    border-radius: var(--bs-border-radius);
+    padding: 0 0 var(--lb-espaco-3) var(--lb-espaco-4);
 }
 
 .series-rotina {

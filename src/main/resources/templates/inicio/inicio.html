@@ -6,7 +6,7 @@
     <title>Início · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-inicio">
+<main class="pagina pagina-inicio" th:classappend="${!inicio.temRotinas} ? 'inicio-vazio'">
     <header class="inicio-topo">
         <span class="etiqueta">
             <svg th:replace="~{fragments/icone :: icone('calendar')}"></svg>
@@ -29,7 +29,7 @@
         </section>
 
         <section th:if="${!inicio.temRotinas or !#lists.isEmpty(inicio.rotinas)}" class="inicio-rotinas" aria-labelledby="rotinas-inicio">
-            <h2 class="texto-rotulo text-body-secondary mb-0" id="rotinas-inicio">Rotinas</h2>
+            <h2 class="texto-rotulo text-body-secondary mb-0" th:classappend="${!inicio.temRotinas} ? 'visually-hidden'" id="rotinas-inicio">Rotinas</h2>
             <div th:unless="${#lists.isEmpty(inicio.rotinas)}" class="lista-rotinas"
                  th:with="rotinaEmAndamento=${inicio.emAndamento?.rotinaId}">
                 <th:block th:each="rotina : ${inicio.rotinas}">

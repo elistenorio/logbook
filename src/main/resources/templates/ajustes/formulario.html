@@ -5,7 +5,7 @@
     <title>Ajustes · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe">
+<main class="pagina pagina-detalhe pagina-com-acoes">
     <header class="cabecalho-pagina cabecalho-detalhe">
         <a th:href="@{${volta}}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
@@ -15,8 +15,8 @@
 
     <form class="formulario" th:object="${form}" th:action="@{/ajustes}" method="post" novalidate>
         <fieldset>
-            <legend class="h3 mb-0">Incremento de carga</legend>
-            <p class="campo-ajuda">Quanto a sugestão soma quando você bate a meta.</p>
+            <legend class="texto-secao">Aumento de carga (kg)</legend>
+            <p class="campo-ajuda">Quanto subir o peso quando você fizer todas as repetições da meta.</p>
             <div class="campos-ajustes">
                 <div th:each="equipamento : ${equipamentos}" class="campo-ajuste">
                     <label class="campo-ajuste-nome" th:for="|incrementos${equipamento}|" th:text="${equipamento.nome}">Barra</label>
@@ -24,7 +24,6 @@
                         <input type="number" class="form-control" inputmode="decimal" min="0.5" max="20" step="any"
                                th:field="*{incrementos[__${equipamento}__]}" th:errorclass="is-invalid"
                                th:attr="aria-describedby=${#fields.hasErrors('incrementos[__${equipamento}__]')} ? |incrementos${equipamento}-erro|">
-                        <span class="text-body-secondary">kg</span>
                     </div>
                     <div th:if="${#fields.hasErrors('incrementos[__${equipamento}__]')}" class="invalid-feedback d-block"
                          th:id="|incrementos${equipamento}-erro|" th:errors="*{incrementos[__${equipamento}__]}">Use de 0,5 a 20 kg.</div>
@@ -35,12 +34,12 @@
         <details class="secao-metas" id="metas" th:open="${metasAbertas}">
             <summary>
                 <span class="secao-metas-textos">
-                    <span class="h3 mb-0">Séries por semana</span>
-                    <span class="campo-ajuda" th:text="*{resumoDasMetas()}">Metas de 6 a 12 séries em 12 músculos</span>
+                    <span class="texto-secao">Metas de séries por semana</span>
+                    <span class="campo-ajuda" th:text="*{resumoDasMetas()}">De 6 a 12 séries em 12 músculos</span>
                 </span>
                 <svg th:replace="~{fragments/icone :: icone('chevron-down')}"></svg>
             </summary>
-            <p class="campo-ajuda">Quantas séries você quer fazer por músculo na semana. A tela Séries por semana compara as suas rotinas com estes números.</p>
+            <p class="campo-ajuda">Quantas séries você quer fazer por músculo na semana.</p>
             <div class="campos-ajustes">
                 <div th:each="grupo : ${grupos}" class="campo-ajuste">
                     <label class="campo-ajuste-nome" th:for="|metas${grupo}|" th:text="${grupo.nome}">Peito</label>
@@ -48,7 +47,6 @@
                         <input type="number" class="form-control" inputmode="numeric" min="1" max="40" step="1"
                                th:field="*{metas[__${grupo}__]}" th:errorclass="is-invalid"
                                th:attr="aria-describedby=${#fields.hasErrors('metas[__${grupo}__]')} ? |metas${grupo}-erro|">
-                        <span class="text-body-secondary">séries</span>
                     </div>
                     <div th:if="${#fields.hasErrors('metas[__${grupo}__]')}" class="invalid-feedback d-block"
                          th:id="|metas${grupo}-erro|" th:errors="*{metas[__${grupo}__]}">Use de 1 a 40 séries.</div>
@@ -58,7 +56,7 @@
 
         <input th:if="${de}" type="hidden" name="de" th:value="${de}">
 
-        <div class="formulario-acoes">
+        <div class="acoes-fixas formulario-acoes">
             <button type="submit" class="btn btn-primary btn-lg w-100">Salvar</button>
         </div>
     </form>

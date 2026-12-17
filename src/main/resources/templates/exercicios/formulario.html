@@ -5,7 +5,7 @@
     <title th:text="|${exercicioId == null ? 'Novo exercício' : 'Editar exercício'} · Logbook|">Novo exercício · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe">
+<main class="pagina pagina-detalhe pagina-com-acoes">
     <style th:inline="css">
         /*[# th:each="g : ${grupos}"]*/
         .formulario:has(input[name="grupoMuscular"][value="[(${g})]"]:checked) .opcao:has(input[name="gruposSecundarios"][value="[(${g})]"]) {
@@ -49,11 +49,13 @@
         <fieldset th:replace="~{fragments/opcoes :: opcoes('tipo', 'Tipo', false, ${tipos}, null, false,
                   'Só dá para mudar enquanto o exercício não tiver séries.')}"></fieldset>
 
-        <div class="formulario-acoes">
-            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar exercício</button>
-            <button th:if="${exercicioId != null}" type="submit" form="excluir-exercicio"
+        <div th:if="${exercicioId != null}" class="formulario-acoes">
+            <button type="submit" form="excluir-exercicio"
                     class="btn btn-fantasma text-danger"
                     onclick="return confirm('Excluir este exercício? Ele sai do catálogo e das rotinas. Os treinos já feitos continuam no histórico.')">Excluir exercício</button>
+        </div>
+        <div class="acoes-fixas formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar exercício</button>
         </div>
     </form>
 

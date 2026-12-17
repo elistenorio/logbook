@@ -5,7 +5,7 @@
     <title>Editar rotina · Logbook</title>
 </head>
 <body>
-<main class="pagina pagina-detalhe" data-reordenavel>
+<main class="pagina pagina-detalhe pagina-com-acoes" data-reordenavel>
     <header class="cabecalho-pagina cabecalho-detalhe">
         <a th:href="@{/rotinas}" class="btn btn-secondary btn-icone" aria-label="Voltar">
             <svg th:replace="~{fragments/icone :: icone('arrow-left')}"></svg>
@@ -140,9 +140,11 @@
         </section>
 
         <div class="formulario-acoes">
-            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar rotina</button>
             <button type="submit" form="excluir-rotina" class="btn btn-fantasma text-danger"
                     onclick="return confirm('Excluir esta rotina? Os treinos já feitos com ela continuam no histórico.')">Excluir rotina</button>
+        </div>
+        <div class="acoes-fixas formulario-acoes">
+            <button type="submit" class="btn btn-primary btn-lg w-100">Salvar rotina</button>
         </div>
     </form>
 

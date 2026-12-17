@@ -33,7 +33,7 @@ public class AjustesRequest {
         int maior = metas.values().stream().filter(valor -> valor != null).mapToInt(Integer::intValue).max().orElse(0);
         String musculos = metas.size() + (metas.size() == 1 ? " músculo" : " músculos");
         return menor == maior
-                ? "Meta de " + menor + " séries em " + musculos
-                : "Metas de " + menor + " a " + maior + " séries em " + musculos;
+                ? menor + " séries em " + musculos
+                : "De " + menor + " a " + maior + " séries em " + musculos;
     }
 }
