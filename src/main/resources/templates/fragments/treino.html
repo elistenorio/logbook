@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <body>
-<dl th:fragment="numeros(resumo)" class="linhas-info">
-    <div>
-        <dt>Duração</dt>
-        <dd th:text="${resumo.duracao()}">55 min</dd>
-    </div>
-    <div>
-        <dt>Séries</dt>
-        <dd th:text="${resumo.seriesConcluidas()}">11</dd>
-    </div>
-    <div>
-        <dt>Volume</dt>
-        <dd th:text="${resumo.volume()}">3.834 kg</dd>
-    </div>
-</dl>
+<div th:fragment="etiquetas(resumo)" class="etiquetas"
+     th:with="series=${resumo.seriesConcluidas()}">
+    <span class="etiqueta">
+        <svg th:replace="~{fragments/icone :: icone('clock')}"></svg>
+        <span class="visually-hidden">Duração:</span>
+        <span th:text="${resumo.duracao()}">55 min</span>
+    </span>
+    <span class="etiqueta etiqueta-series">
+        <svg th:replace="~{fragments/icone :: icone('check')}"></svg>
+        <span th:text="|${series} ${series == 1 ? 'série' : 'séries'}|">11 séries</span>
+    </span>
+    <span th:if="${resumo.volumeTotal.signum() > 0}" class="etiqueta">
+        <svg th:replace="~{fragments/icone :: icone('chart-no-axes-column')}"></svg>
+        <span class="visually-hidden">Volume:</span>
+        <span th:text="${resumo.volume()}">3.834 kg</span>
+    </span>
+</div>
 </body>
 </html>

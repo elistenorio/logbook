@@ -17,24 +17,7 @@
     <div class="treino-feito-conteudo">
         <p class="texto-legenda text-body-secondary mb-0" th:text="|${treino.data()} · ${treino.horario()}|">Terça, 8 de dezembro · 19:42 – 20:37</p>
 
-        <dl class="treino-feito-numeros">
-            <div>
-                <dt>Duração</dt>
-                <dd th:text="${treino.duracao()}">55 min</dd>
-            </div>
-            <div>
-                <dt>Séries</dt>
-                <dd th:text="${treino.seriesConcluidas()}">11</dd>
-            </div>
-            <div>
-                <dt>Volume</dt>
-                <dd th:text="${treino.volume()}">3.834 kg</dd>
-            </div>
-        </dl>
-
-        <p th:if="${treino.notas}" class="treino-feito-notas mb-0" th:text="${treino.notas}">Ombro direito incomodou no supino.</p>
-
-        <hr class="treino-feito-divisoria">
+        <div th:replace="~{fragments/treino :: etiquetas(${treino})}"></div>
 
         <section class="treino-feito-exercicios" aria-label="Exercícios">
             <article th:each="exercicio : ${treino.exercicios}" class="exercicio-feito"
@@ -57,6 +40,11 @@
                     </li>
                 </ol>
             </article>
+        </section>
+
+        <section th:if="${treino.notas}" class="treino-feito-notas" aria-labelledby="notas-treino">
+            <h2 class="texto-secao" id="notas-treino">Notas</h2>
+            <p class="mb-0" th:text="${treino.notas}">Ombro direito incomodou no supino.</p>
         </section>
 
         <form method="post" class="text-center m-0" th:action="@{/treinos/{id}/excluir(id=${treino.id})}">
